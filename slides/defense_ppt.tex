@@ -1,0 +1,918 @@
+﻿% !TEX program = xelatex
+% 建议编译：xelatex -> xelatex
+\documentclass[UTF8,aspectratio=169,11pt]{ctexbeamer}
+
+% 保留厦门大学 beamer 模板主题、配色、页脚和学校风格
+\usepackage{XMUBeamer}
+\AtBeginSection[]{}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{array}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+\title[登革热治疗支持决策模型研究]{基于强化学习的登革热治疗支持决策模型\\研究}
+\author{孔祥涛}
+\institute{数学与应用数学\\指导教师：陈娴}
+\date{答辩日期：2026年5月18日}
+
+\newcommand{\Vt}{V_t}
+\newcommand{\Pt}{P_t}
+\newcommand{\Lleak}{L_t^{\mathrm{leak}}}
+\newcommand{\Ht}{H_t}
+\newcommand{\dH}{\Delta H_t}
+\newcommand{\Ut}{U_t}
+
+\tikzset{
+  flow/.style={draw, rounded corners=2pt, thick, align=center, minimum height=0.68cm, text width=2.45cm, font=\small},
+  thinflow/.style={draw, rounded corners=2pt, thick, align=center, minimum height=0.56cm, text width=2.7cm, font=\scriptsize},
+  arrow/.style={-{Latex[length=2.0mm]}, thick}
+}
+
+\begin{document}
+
+% 1
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% 2
+\begin{frame}{目录}
+\begin{enumerate}
+  \item 理论基础
+  \item 问题背景
+  \item 模型建立与求解
+  \item 参数分析
+  \item 小结
+\end{enumerate}
+\end{frame}
+
+% 第一部分：理论基础，约 2 分钟
+\section{理论基础}
+
+% 3
+\begin{frame}{强化学习}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{itemize}
+  \item 强化学习研究智能体在环境中连续做决策的问题。
+  \item 每一步包含：观察状态、选择动作、获得奖励、进入下一状态。
+  \item 目标不是最大化某一步奖励，而是最大化长期累计回报。
+  \item MDP 五元组 $M=(S,A,P,R,\gamma)$ 用于刻画这一序列决策过程。
+\end{itemize}
+
+\column{0.52\textwidth}
+\centering
+\begin{tikzpicture}[node distance=0.45cm]
+\node[flow] (s) {状态\\$s_t$};
+\node[flow, right=of s] (a) {动作\\$a_t$};
+\node[flow, below=of a] (r) {奖励\\$r_t$};
+\node[flow, left=of r] (sp) {下一状态\\$s_{t+1}$};
+\draw[arrow] (s) -- (a);
+\draw[arrow] (a) -- (r);
+\draw[arrow] (r) -- (sp);
+\draw[arrow] (sp) -- (s);
+\end{tikzpicture}
+
+\vspace{0.25cm}
+\begin{block}{核心思想}
+\small 当前动作会改变下一状态，因此决策评价必须考虑后续病程中的长期风险。
+\end{block}
+\end{columns}
+\end{frame}
+
+% 4
+\begin{frame}{Q-learning算法}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{itemize}
+  \item Q-learning 是经典的时序差分强化学习算法。
+  \item 它为每个状态--动作组合估计长期价值 $Q(s,a)$。
+  \item 每次模拟转移后，用即时奖励和下一状态最优价值修正当前估计。
+  \item 本文状态和动作均离散化，因此可用 Q 表保存并更新价值。
+\end{itemize}
+
+\column{0.50\textwidth}
+\begingroup\scriptsize
+\[
+\begin{aligned}
+Q_{\mathrm{new}}(s_t,a_t)
+&=Q_{\mathrm{old}}(s_t,a_t)\\
+&+\eta\Big[
+r_t+\gamma\max_a Q(s_{t+1},a)\\
+&\quad -Q_{\mathrm{old}}(s_t,a_t)
+\Big].
+\end{aligned}
+\]
+\endgroup
+\vspace{0.1cm}
+\begin{block}{公式含义}
+\small 当前 Q 值 = 原估计 + 学习率 $\times$ “实际观察到的目标回报与原估计之间的差”。
+\end{block}
+\end{columns}
+\end{frame}
+
+% 第二部分：问题背景，约 1.5 分钟
+\section{问题背景}
+
+% 5
+\begin{frame}{登革热：疾病现状}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{itemize}
+  \item 登革热由登革病毒感染引起，主要经伊蚊传播。
+  \item 在热带和亚热带地区广泛流行，公共卫生负担较重。
+  \item 多数轻症或普通患者表现为发热、肌痛、皮疹、血小板下降等自限性症状。
+  \item 少数重症风险患者在退热前后进入危险期，可能出现血浆渗漏、休克、严重出血或器官损伤。
+  \item \textbf{目前临床处理以支持治疗为主，缺少常规特异性抗病毒治疗。}
+\end{itemize}
+
+\column{0.44\textwidth}
+\centering
+\begin{tikzpicture}[node distance=0.22cm, scale=0.78, every node/.style={transform shape}]
+\node[flow] (f) {发热期\\病毒血症较高};
+\node[flow, below=of f] (c) {危险期\\渗漏风险上升};
+\node[flow, below=of c] (r) {恢复期\\指标改善};
+\draw[arrow] (f) -- (c);
+\draw[arrow] (c) -- (r);
+\end{tikzpicture}
+\end{columns}
+
+\vspace{0.12cm}
+\begin{block}{支持治疗}
+\small 围绕预警症状识别、动态监测、合理补液、循环支持和必要时升级监护，帮助患者安全度过危险期。
+\end{block}
+\end{frame}
+
+% 6
+\begin{frame}{登革热：治疗过程}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item 需反复观察病程日、血小板、HCT、预警症状和循环状态。
+  \item 处理强度在观察、口服补液、静脉补液和升级监护之间调整。
+  \item 过晚处理可能增加休克风险，过度补液也可能带来液体负荷风险。
+  \item \textbf{支持治疗不是一次性分类，而是随患者状态反复调整的过程。}
+\end{itemize}
+
+\column{0.48\textwidth}
+\centering
+\begin{tikzpicture}[node distance=0.42cm, scale=0.86, every node/.style={transform shape}]
+\node[thinflow] (obs) {观察状态\\病程日/HCT/血小板};
+\node[thinflow, below=of obs] (act) {选择处理\\观察/补液/监护};
+\node[thinflow, below=of act] (fb) {获得反馈\\指标变化/风险缓解};
+\node[thinflow, below=of fb] (next) {继续决策\\调整支持强度};
+\draw[arrow] (obs) -- (act);
+\draw[arrow] (act) -- (fb);
+\draw[arrow] (fb) -- (next);
+\end{tikzpicture}
+\end{columns}
+
+\vspace{0.12cm}
+\begin{block}{连续决策特征}
+\small 登革热治疗：根据当前状态选择处理，再依据后续指标和风险变化继续调整。这契合强化学习“状态--动作--反馈--再决策”的结构。
+\end{block}
+\end{frame}
+
+% 7
+\begin{frame}{相关研究现状}
+\small
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{block}{医疗强化学习已有基础}
+\begin{itemize}
+  \item 脓毒症、ICU 支持治疗、用药剂量优化等场景已有强化学习尝试。
+  \item 代表性研究将静脉补液、血管活性药物等处理离散化为治疗动作。
+  \item 这些工作说明：支持治疗可以被整理为连续状态下的动作选择问题。
+\end{itemize}
+\end{block}
+
+\column{0.50\textwidth}
+\begin{block}{登革热研究仍有空缺}
+\begin{itemize}
+  \item 现有登革热模型多集中在病例数预测、暴发预警和风险识别。
+  \item 直接面向“补液--监测--升级管理”的强化学习研究仍较少。
+  \item \textbf{公开数据通常缺少逐日治疗动作、补液剂量、生命体征和反事实结局。}
+\end{itemize}
+\end{block}
+\end{columns}
+
+\vspace{0.12cm}
+\begin{block}{本文研究切入点}
+\small 在公开数据不足的条件下，建立一个边界清楚的半机制仿真框架，验证强化学习在登革热支持治疗中的建模可行性和稳健性。
+\end{block}
+\end{frame}
+
+% 8
+\begin{frame}{Vuong 数据与研究内容}
+\small
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{数据特点}
+\begin{itemize}
+  \item 来源于越南登革热患者，患者规模较大，覆盖不同年龄、性别和疾病严重程度等维度。
+  \item 记录了病程日、病毒血症、血小板计数、疾病严重程度和血浆渗漏相关结局。
+  \item \textbf{缺乏逐日补液剂量和真实动作反馈等治疗相关数据。}
+\end{itemize}
+\end{block}
+
+\column{0.52\textwidth}
+\begin{block}{Vuong 原研究关注的问题}
+\begin{itemize}
+  \item 用纵向数据拟合病毒血症和血小板的自然病程模型。
+  \item 考察病毒血症水平、血小板变化与血浆渗漏或重症结局的联系。
+  \item 重点是自然病程和风险关联，而不是治疗动作优化。
+\end{itemize}
+\end{block}
+\end{columns}
+
+\vspace{0.10cm}
+\begin{block}{本文对Vuong病理模型的沿用和扩展}
+\small 沿用Vuong提出的预警风险分数$\Lleak$，并在此基础上构建一个半机制病程模型，将支持治疗动作通过对 HCT 和液体负荷的影响引入状态转移。
+\end{block}
+\end{frame}
+
+% 9
+\begin{frame}{研究目的}
+\small
+\begin{block}{核心目的}
+在公开数据不够全面的条件下，建立一个边界清楚、便于后续扩展的半机制病程模型仿真框架，并验证强化学习方法支持登革热治疗的可行性、以及本文系统的稳健性。
+\end{block}
+
+\vspace{0.08cm}
+\begin{columns}[T]
+\column{0.33\textwidth}
+\begin{block}{轻症患者}
+\scriptsize
+模型能否保持稳健、保守的支持策略，避免对低风险患者无差别使用高强度干预？
+\end{block}
+
+\column{0.34\textwidth}
+\begin{block}{预警风险}
+\scriptsize
+模型能否根据病毒血症、血小板和 HCT 等状态变化，及时发现血浆渗漏预警信号？
+\end{block}
+
+\column{0.33\textwidth}
+\begin{block}{重症倾向患者}
+\scriptsize
+模型能否在高风险病程中提前提高支持强度，触发静脉补液或升级监护？
+\end{block}
+\end{columns}
+
+\vspace{0.12cm}
+\begin{block}{研究边界声明}
+\small 本文讨论强化学习介入登革热支持治疗建模的可行性，不把仿真结果解释为已经获得临床验证的最优治疗方案。
+\end{block}
+\end{frame}
+
+% 第三部分：模型建立与求解，约 2.5 分钟
+\section{模型建立与求解}
+
+% 10
+\begin{frame}{总体建模框架}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\centering
+\begin{tikzpicture}[node distance=0.20cm]
+\node[thinflow] (data) {Vuong 数据\\$\Vt,\Pt$, 结局};
+\node[thinflow, below=of data] (semi) {半机制病程模型\\$V$--$P$ 轨迹};
+\node[thinflow, below=of semi] (l) {$\Lleak$\\预警风险分数};
+\node[thinflow, below=of l] (h) {$\Ht,\dH,\Ut$\\HCT 与液体负荷};
+\node[thinflow, below=of h] (mdp) {MDP 五元组};
+\node[thinflow, below=of mdp] (q) {Q-learning\\风险分层策略};
+\foreach \x/\y in {data/semi,semi/l,l/h,h/mdp,mdp/q}{\draw[arrow] (\x) -- (\y);}
+\end{tikzpicture}
+
+\column{0.45\textwidth}
+\begin{block}{思路说明}
+\begin{itemize}
+  \item $\Vt,\Pt$ 先生成自然病程轨迹，再结合病程日和变化趋势构造 $\Lleak$。
+  \item $\Lleak$ 表示血浆渗漏预警风险；风险升高在病理上对应 HCT 上升压力增加。
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+% 11
+\begin{frame}{Clapham 型 $V$ 和 $P$ 动力学系统拟合}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\centering
+\begingroup
+\vspace{-0.08cm}
+\[
+\resizebox{0.92\linewidth}{!}{$
+\left\{
+\begin{aligned}
+\frac{dX_g}{dt} &= -\beta_0 X_g V_g,\\
+\frac{dI_g}{dt} &= \beta_0 X_g V_g-\delta_0 I_g,\\
+\frac{dV_g}{dt} &= m_{\mathrm{prod},g}p_0I_g
+-m_{\mathrm{clear},g}c_0V_g
+-m_{\mathrm{immune},g}k_0A_gV_g,\\
+\frac{dA_g}{dt} &= m_{\mathrm{immune},g}s_{A0}I_g-d_{A0}A_g,\\
+\frac{dP_g}{dt} &= \rho_{P0}(P_0-P_g)
+-m_{\mathrm{plt},g}\gamma_{V0}\Phi(V_g)P_g\\
+&\quad -m_{\mathrm{plt},g}\gamma_{A0}\Psi(A_g)P_g .
+\end{aligned}
+\right.
+\!$}
+\]
+\endgroup
+
+\column{0.44\textwidth}
+\begin{block}{公式含义}
+\scriptsize
+\begin{itemize}
+  \item $V_g$ 表示病毒血症，$P_g$ 表示血小板计数。
+  \item $X_g,I_g,A_g$ 分别表示靶细胞、感染细胞和简化免疫反应。
+  \item 严重度乘子刻画不同风险组在病毒复制、清除、免疫和血小板损伤上的差异。
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+% 12
+\begin{frame}{动力学系统拟合效果}
+\centering
+\IfFileExists{../figures/tex_assets/calibrated_viremia_platelet.png}{%
+  \includegraphics[width=0.70\linewidth]{../figures/tex_assets/calibrated_viremia_platelet.png}
+}{%
+  \fbox{\parbox{0.86\linewidth}{\centering TODO: 插入病毒血症/血小板轨迹图}}
+}
+
+\vspace{0.05cm}
+\begin{minipage}{0.92\textwidth}
+\scriptsize
+\begin{itemize}
+  \item 普通组能够体现病毒血症逐步下降、血小板下降后恢复的自然病程方向。
+  \item 预警风险组和重症倾向组表现出更高病毒压力、更深血小板下降和恢复滞后的趋势。
+  \item 当前拟合仍存在局部峰值、下降速度和恢复阶段偏差，不能解释为个体精确预测。
+  \item 但模型由病毒--免疫--血小板动力学约束，不是单纯经验曲线，足以支撑后续有病理含义的 MDP 仿真环境。
+\end{itemize}
+\end{minipage}
+\end{frame}
+
+% 13
+\begin{frame}{$\Lleak$与离散HCT}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\begin{block}{$V,P$ 拟合预警风险分数}
+\scriptsize
+\[
+\begin{aligned}
+L_{t+1}^{\mathrm{leak}}
+=\sigma\big(&
+\alpha+\beta_1 z(t+1)
++\beta_2 z(\log_{10}V_{t+1})\\
+&+\beta_3 z(P_{t+1})
++\beta_4 z(\Delta\log_{10}V_{t+1})\\
+&+\beta_5 z(\Delta P_{t+1})
+\big)
+\end{aligned}
+\]
+\begin{itemize}
+  \item $V_{t+1},P_{t+1}$ 来自动力学系统拟合结果。
+  \item 病程日、病毒血症、血小板及其变化趋势共同压缩为 $\Lleak$。
+  \item $\sigma(\cdot)$ 将线性风险映射到 $0$ 到 $1$ 的连续分数。
+\end{itemize}
+\end{block}
+
+\column{0.49\textwidth}
+\begin{block}{HCT 的半机制递推}
+\scriptsize
+\[
+\begin{aligned}
+H_{t+1}={}&H_t+\alpha_L L_t^{\mathrm{leak}}
+-\beta(a_t)G(H_t,L_t^{\mathrm{leak}})\\
+&-\alpha_R R_t+\varepsilon_t^H
+\end{aligned}
+\]
+\[
+U_{t+1}=(1-\lambda_U^{\mathrm{decay}})U_t+u(a_t)
+\]
+\begin{itemize}
+  \item $\alpha_L L_t^{\mathrm{leak}}$ 表示渗漏风险推动 HCT 上升。
+  \item $\beta(a_t)G(\cdot)$ 表示支持治疗对 HCT 上升趋势的抑制。
+  \item \textbf{动作空间主要作用于 HCT 和液体负荷，不直接改变 $V$ 或 $P$。}
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+% 14
+\begin{frame}{MDP：状态空间 $\mathcal{S}$}
+\small
+\[
+s_t=(t,\log_{10}V_t,P_t,\Delta\log_{10}V_t,\Delta P_t,
+L_t^{\mathrm{leak}},H_t,\Delta H_t,U_t,C_t)
+\]
+\begin{columns}[T,onlytextwidth]
+\column{0.33\textwidth}
+\begin{block}{自然病程变量}
+\footnotesize
+\begin{itemize}
+  \item $t$：病程日
+  \item $\log_{10}V_t$：病毒血症
+  \item $P_t$：血小板
+  \item $\Delta\log_{10}V_t,\Delta P_t$：相邻日变化方向
+\end{itemize}
+\end{block}
+
+\column{0.33\textwidth}
+\begin{block}{预警风险变量}
+\footnotesize
+\begin{itemize}
+  \item $L_t^{\mathrm{leak}}$：血浆渗漏预警风险分数
+  \item $C_t$：患者类别
+  \item 普通、预警风险、重症倾向三类患者用于表达病程异质性
+\end{itemize}
+\end{block}
+
+\column{0.33\textwidth}
+\begin{block}{动作响应变量}
+\footnotesize
+\begin{itemize}
+  \item $H_t$：HCT 水平
+  \item $\Delta H_t$：HCT 是否继续上升
+  \item $U_t$：累积补液负荷
+  \item 这是治疗动作进入状态的主要通道
+\end{itemize}
+\end{block}
+\end{columns}
+
+\vspace{0.10cm}
+\footnotesize
+状态空间的设计原则是：保留公开数据能支持的自然病程变量，同时为支持治疗动作预留 HCT 和液体负荷响应通道。
+\end{frame}
+
+% 15
+\begin{frame}{MDP：动作空间 $\mathcal{A}$}
+\small
+\[
+\mathcal{A}=\{a^0,a^1,a^2,a^3,a^4\}
+\]
+\tiny
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}p{0.09\textwidth}p{0.43\textwidth}p{0.40\textwidth}@{}}
+\toprule
+动作 & 临床含义 & 对 HCT/液体负荷的模型化影响 \\
+\midrule
+$a^0$ & 观察与常规监测 & $\beta(a^0)=0,\ u(a^0)=0$ \\
+$a^1$ & 口服补液与加强随访 & 轻度抑制 HCT 上升，$U_t$ 小幅增加 \\
+$a^2$ & 普通静脉补液 & 中等抑制 HCT 上升，$U_t$ 明显增加 \\
+$a^3$ & 加强静脉补液或短程快速补液 & 较强抑制 HCT 上升，过度补液风险最高 \\
+$a^4$ & 升级监护或 ICU 级监测 & $\beta(a^4)=0,\ u(a^4)=0$；不直接补液 \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% 16
+\begin{frame}{MDP：状态转移 $P(s_{t+1}\mid s_t,a_t)$}
+\footnotesize
+
+\vspace{-0.04cm}
+\scriptsize
+\[
+\left\{
+\begin{aligned}
+V_{t+1},P_{t+1}
+&=F_{\theta}(V_t,P_t,C_t),\\
+L_{t+1}^{\mathrm{leak}}
+&=f_L(t+1,\log_{10}V_{t+1},P_{t+1},
+\Delta\log_{10}V_{t+1},\Delta P_{t+1}),\\
+H_{t+1}
+&=H_t+\alpha_L L_t^{\mathrm{leak}}
+-\beta(a_t)G(H_t,L_t^{\mathrm{leak}})
+-\alpha_RR_t+\varepsilon_t^H,\\
+U_{t+1}
+&=\lambda_U^{\mathrm{decay}}U_t+u(a_t).
+\end{aligned}
+\right.
+\]
+
+\vspace{-0.08cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+\begin{block}{数据支撑的部分}
+\scriptsize
+\begin{itemize}
+  \item $F_\theta$：病毒血症和血小板自然病程；
+  \item $f_L$：病程日、$V$、$P$ 及变化趋势到渗漏预警分数；
+  \item $C_t$：普通、预警风险、重症倾向患者的差异。
+\end{itemize}
+\end{block}
+
+\column{0.50\textwidth}
+\begin{block}{半仿真设定的部分}
+\scriptsize
+\begin{itemize}
+  \item $\alpha_L L_t^{\mathrm{leak}}$：渗漏风险推动 HCT 上升；
+  \item $\beta(a_t)G(\cdot)$：补液抑制 HCT 上升；
+  \item $\lambda_U^{\mathrm{decay}},u(a_t)$：液体负荷衰减和新增负荷。
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+% 17
+\begin{frame}{MDP：奖励函数 $R$ }
+\scriptsize
+\[
+r_t= -w_H\Phi_H-w_L\Phi_L-w_P\Phi_P-w_U\Phi_U-w_A\Phi_A-w_D\Phi_D
+\]
+\[
+\left\{
+\begin{aligned}
+\Phi_H &= I(H_t>H^{\mathrm{high}})+(\Delta H_t)_+,\\
+\Phi_L &= L_t^{\mathrm{leak}},\\
+\Phi_P &= \left(\frac{P^{\mathrm{low}}-P_t}{P^{\mathrm{low}}}\right)_+
+          +\left(\frac{-\Delta P_t}{P^{\mathrm{low}}}\right)_+,\\
+\Phi_U &= (U_t-U^{\mathrm{high}})_+
+          +I(a_t\in\{a^2,a^3\},L_t^{\mathrm{leak}}<0.30,\Delta H_t\leq0)\\
+&\quad +I(a_t=a^3,U_t>U^{\mathrm{high}}),\\
+\Phi_A &= c(a_t),\\
+\Phi_D &= I(a_t=a^0,L_t^{\mathrm{leak}}>0.62,\Delta H_t>0.25)\\
+&\quad +0.7I(a_t=a^4,L_t^{\mathrm{leak}}<0.45,H_t<H^{\mathrm{high}},
+\Delta H_t\leq0.25)\\
+&\quad +I(L_t^{\mathrm{leak}}>0.72,H_t>H^{\mathrm{high}},
+\Delta H_t>0.25,a_t\neq a^4).
+\end{aligned}
+\right.
+\]
+\vspace{-0.16cm}
+\tiny
+其中 $I(\cdot)$ 为指示函数，$(x)_+=\max(x,0)$。各 $\Phi$ 都表示需要避免的风险或代价，权重 $w$ 调节其相对重要性。
+\end{frame}
+
+% 18
+\begin{frame}{MDP：奖励项含义}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\column{0.52\textwidth}
+\begin{block}{即时奖励的六类代价}
+\scriptsize
+\begin{itemize}
+  \item $\Phi_H$：HCT 高风险或继续上升；
+  \item $\Phi_L$：血浆渗漏预警风险；
+  \item $\Phi_P$：血小板低值或继续下降；
+  \item $\Phi_U$：累积液体负荷和过度补液；
+  \item $\Phi_A$：动作强度和资源成本；
+  \item $\Phi_D$：处理不足、过度升级或救援延误。
+\end{itemize}
+\end{block}
+\begin{block}{参数说明}
+\scriptsize
+在本文的仿真设定中，$w_H=0.4,w_L=0.3,w_P=0.2,w_U=0.1,w_A=0.05,w_D=0.1$。在参数分析部分会检验这些权重的敏感性，确保策略方向不是过度依赖某个单点参数。
+\end{block}
+
+\column{0.48\textwidth}
+\begin{block}{终末重症风险惩罚}
+\scriptsize
+\[
+\begin{aligned}
+\Phi_T=\sigma\{&-3+3L_t^{\mathrm{leak}}
++0.32(H_t-46)_+\\
+&+0.45(\Delta H_t)_+
++0.12(U_t-4)_+\}
+\end{aligned}
+\]
+
+\begin{itemize}
+  \item 病程结束时仍高 $L_t^{\mathrm{leak}}$、高 HCT 会被惩罚；
+  \item HCT 继续上升或液体负荷过高也会降低终末回报；
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+% 19
+\begin{frame}{MDP：折扣因子 $\gamma$}
+\small
+\[
+V^\pi(s)=\mathbb{E}_{\pi}\left[\sum_{k=0}^{\infty}\gamma^k r_{t+k}\mid s_t=s\right],
+\qquad
+Q^\pi(s,a)=\mathbb{E}_{\pi}\left[\sum_{k=0}^{\infty}\gamma^k r_{t+k}\mid s_t=s,a_t=a\right]
+\]
+\[
+\begin{aligned}
+Q^\pi(s_t,a_t)
+&=\mathbb{E}_{\pi}\left[r_t+\gamma r_{t+1}+\gamma^2r_{t+2}+\cdots\right]\\
+&=\mathbb{E}_{\pi}\left[r_t+\gamma Q^\pi(s_{t+1},a_{t+1})\right]
+\end{aligned}
+\]
+
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+\begin{block}{数学含义}
+\footnotesize
+\begin{itemize}
+  \item $\gamma\in[0,1]$ 控制未来奖励折算到当前的权重；
+  \item $\gamma$ 越大，模型越重视后续病程风险；
+  \item $\gamma$ 越小，模型越偏向当日即时反馈。
+\end{itemize}
+\end{block}
+
+\column{0.50\textwidth}
+\begin{block}{本文设定}
+\footnotesize
+\begin{itemize}
+  \item Q-learning 代码中取 $\gamma=0.95$；
+  \item 登革热支持治疗关注的是随后数日 HCT、渗漏风险和液体负荷；
+  \item 病程窗口较短，因此无需把 $\gamma$ 设得无限接近 $1$。
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+% 14
+\begin{frame}{Q-learning 求解结果}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\begin{itemize}
+  \item 普通患者主要对应观察和口服补液。
+  \item 预警风险患者在危险期附近更易触发补液或升级监护。
+  \item 重症倾向患者更早出现静脉补液或升级监护。
+  \item 针对不同风险组，策略能够在病程日、病毒血症、血小板和 HCT 等状态变化时调整支持强度。
+\end{itemize}
+
+
+\column{0.58\textwidth}
+\centering
+\IfFileExists{../figures/tex_assets/optimal_policy_by_patient_type.png}{%
+  \includegraphics[width=0.88\linewidth]{../figures/tex_assets/optimal_policy_by_patient_type.png}
+}{%
+  \fbox{\parbox{0.90\linewidth}{\centering TODO: 插入最优动作序列图}}
+}
+\end{columns}
+\end{frame}
+
+% 第三部分：参数分析，约 4 分钟
+\section{参数分析}
+
+% 10
+\begin{frame}{参数分析}
+\small
+本章围绕四个不确定性较高、未来最需要真实数据校准的关键设定展开敏感性分析。
+
+\vspace{0.25cm}
+\begin{tabular}{p{0.28\linewidth}p{0.62\linewidth}}
+\toprule
+分析对象 & 参数含义 \\
+\midrule
+$\alpha_L$ & HCT 病理转移强度，刻画渗漏风险对 HCT 上升的推动作用 \\
+$k_\beta$ & 补液动作效应强度，刻画补液动作缓解 HCT 风险的整体倍率 \\
+$w_U$ & 过度补液惩罚权重，刻画模型对液体负荷风险的重视程度 \\
+奖励偏好 & 奖励函数权重组合，刻画不同临床风险之间的取舍方式 \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% 11
+\begin{frame}{HCT 病理转移参数 $\alpha_L$：参数解释}
+\begin{block}{所在公式}
+\small
+\[
+H_{t+1}=H_t+\alpha_L L_t^{\mathrm{leak}}
+-\beta(a_t)G(H_t,L_t^{\mathrm{leak}})
+-\alpha_RR_t+\varepsilon_t^H
+\]
+\end{block}
+
+\vspace{0.25cm}
+\begin{block}{参数意义}
+\small
+\begin{itemize}
+  \item 表示渗漏风险推动 HCT 上升的病理压力。
+  \item 值越大，血液浓缩风险上升越快。
+\end{itemize}
+\end{block}
+\end{frame}
+
+% 12
+\begin{frame}{HCT 病理转移参数 $\alpha_L$：结果图与结论}
+\begin{columns}[T]
+\column{0.62\textwidth}
+\centering
+\IfFileExists{../figures/tex_assets/alphaL_pathology_response.png}{%
+  \includegraphics[width=0.98\linewidth]{../figures/tex_assets/alphaL_pathology_response.png}
+}{%
+  \fbox{\parbox{0.90\linewidth}{\centering TODO: 插入 $\alpha_L$ 敏感性图}}
+}
+
+\column{0.38\textwidth}
+\begin{block}{结果解释}
+\scriptsize
+\begin{itemize}
+  \item $\alpha_L$ 增大后，三类患者最大 HCT 总体上升。
+  \item 重症倾向患者变化更明显。
+  \item 较强支持动作次数随病理压力增强而增加。
+\end{itemize}
+\end{block}
+\begin{block}{结论}
+\scriptsize
+策略会随 HCT 上升压力增强而提高支持强度，说明结果不是固定动作输出。
+\end{block}
+\end{columns}
+\end{frame}
+
+% 13
+\begin{frame}{补液动作效应参数 $k_\beta$：参数解释}
+\begin{block}{所在公式}
+\small
+\[
+H_{t+1}=H_t+\alpha_L L_t^{\mathrm{leak}}
+-\beta(a_t)G(H_t,L_t^{\mathrm{leak}})
+-\alpha_RR_t+\varepsilon_t^H
+\]
+\[
+\beta(a_t)=k_\beta\beta_0(a_t)
+\]
+\end{block}
+
+\vspace{0.25cm}
+\begin{block}{参数意义}
+\small
+\begin{itemize}
+  \item 表示补液动作效应的整体倍率。
+  \item 值越大，同一补液动作对 HCT 风险缓解的假设越强。
+\end{itemize}
+\end{block}
+\end{frame}
+
+% 14
+\begin{frame}{补液动作效应参数 $k_\beta$：结果图与结论}
+\begin{columns}[T]
+\column{0.62\textwidth}
+\centering
+\IfFileExists{../figures/tex_assets/beta_fluid_effect_response.png}{%
+  \includegraphics[width=0.98\linewidth]{../figures/tex_assets/beta_fluid_effect_response.png}
+}{%
+  \fbox{\parbox{0.90\linewidth}{\centering TODO: 插入 $k_\beta$ 敏感性图}}
+}
+
+\column{0.38\textwidth}
+\begin{block}{结果解释}
+\scriptsize
+\begin{itemize}
+  \item 策略总体仍保持降低最大 HCT 的方向。
+  \item 重症倾向患者的 HCT 降低更明显。
+  \item $k_\beta$ 改变后，模型会同步调整补液负荷。
+\end{itemize}
+\end{block}
+\begin{block}{结论}
+\scriptsize
+补液效应扰动后，高风险患者更需要支持、低风险患者不宜过度处理的方向仍保留。
+\end{block}
+\end{columns}
+\end{frame}
+
+% 15
+\begin{frame}{过度补液惩罚权重 $w_U$：参数解释}
+\begin{block}{所在公式}
+\small
+\[
+\begin{aligned}
+r_t={}&-w_H\Phi_H-w_L\Phi_L-w_P\Phi_P\\
+&-w_U\Phi_U-w_A\Phi_A-w_D\Phi_D
+\end{aligned}
+\]
+\end{block}
+
+\vspace{0.25cm}
+\begin{block}{参数意义}
+\small
+\begin{itemize}
+  \item 表示模型对过度补液风险的重视程度。
+  \item 值越大，策略越倾向于减少液体负荷。
+  \item 刻画 HCT 风险控制与液体过负荷之间的权衡。
+\end{itemize}
+\end{block}
+\end{frame}
+
+% 16
+\begin{frame}{过度补液惩罚权重 $w_U$：结果图与结论}
+\begin{columns}[T]
+\column{0.62\textwidth}
+\centering
+\IfFileExists{../figures/tex_assets/fluid_burden_penalty_tradeoff.png}{%
+  \includegraphics[width=0.98\linewidth]{../figures/tex_assets/fluid_burden_penalty_tradeoff.png}
+}{%
+  \fbox{\parbox{0.90\linewidth}{\centering TODO: 插入 $w_U$ 敏感性图}}
+}
+
+\column{0.38\textwidth}
+\begin{block}{结果解释}
+\scriptsize
+\begin{itemize}
+  \item $w_U$ 增大后，累积补液负荷总体下降。
+  \item 部分情况下最大 HCT 控制会相对放松。
+  \item 重症倾向患者仍保留更高支持需求。
+\end{itemize}
+\end{block}
+\begin{block}{结论}
+\scriptsize
+奖励函数需要同时惩罚高 HCT 和液体过负荷，才能体现治疗中的风险权衡。
+\end{block}
+\end{columns}
+\end{frame}
+
+% 17
+\begin{frame}{奖励偏好情景：参数解释}
+\begin{block}{所在公式}
+\small
+\[
+\begin{aligned}
+r_t={}&-w_H\Phi_H-w_L\Phi_L-w_P\Phi_P\\
+&-w_U\Phi_U-w_A\Phi_A-w_D\Phi_D
+\end{aligned}
+\]
+\end{block}
+
+\vspace{0.25cm}
+\begin{block}{参数意义}
+\small
+\begin{itemize}
+  \item 决定模型更重视 HCT、渗漏、血小板、液体负荷还是动作成本。
+  \item 不同权重组合代表不同风险取舍。
+  \item 例如风险规避、保守或均衡设定。
+\end{itemize}
+\end{block}
+\end{frame}
+
+% 18
+\begin{frame}{奖励偏好情景：结果图与结论}
+\begin{columns}[T]
+\column{0.62\textwidth}
+\centering
+\IfFileExists{../figures/tex_assets/reward_preference_scenarios.png}{%
+  \includegraphics[width=0.98\linewidth,height=0.74\textheight,keepaspectratio]{../figures/tex_assets/reward_preference_scenarios.png}
+}{%
+  \fbox{\parbox{0.90\linewidth}{\centering TODO: 插入奖励偏好敏感性图}}
+}
+
+\column{0.38\textwidth}
+\begin{block}{结果解释}
+\scriptsize
+\begin{itemize}
+  \item 奖励偏好改变后，动作比例会变化。
+  \item 普通患者仍以低强度动作为主。
+  \item 重症倾向患者仍更容易保留静脉补液或升级支持。
+\end{itemize}
+\end{block}
+\begin{block}{结论}
+\scriptsize
+奖励权重影响策略风格，但没有破坏“风险越高，支持强度越高”的分层结构。
+\end{block}
+\end{columns}
+\end{frame}
+
+% 第四部分：小结，约 1.5 分钟
+\section{小结}
+
+% 20
+\begin{frame}{本文贡献}
+\begin{itemize}
+  \item 提出一个可扩展的登革热支持治疗序列决策建模框架。
+  \item 在公开数据有限的条件下，区分真实数据支持部分与半机制假设部分。
+  \item 将病程风险、HCT 变化和支持治疗动作组织成可求解的 MDP 问题。
+  \item 得到方向合理的风险分层策略，并通过参数分析检验其稳健性。
+\end{itemize}
+\end{frame}
+
+% 21
+\begin{frame}{展望}
+\small
+\begin{tabular}{p{0.34\linewidth}p{0.56\linewidth}}
+\toprule
+接入的数据 & 对本文的修改方向 \\
+\midrule
+真实补液剂量与 HCT 连续记录 & 重新校准状态转移中的 $\beta(a_t)$、$k_\beta$ 和 HCT 转移方程 \\
+尿量、血压、脉压、生命体征 & 扩展状态空间，补充安全约束和升级监护触发条件 \\
+真实治疗动作与结局 & 用真实 $(s_t,a_t,s_{t+1})$ 估计转移机制，并进行离线策略评估 \\
+年龄、血清型、既往感染、基础疾病 & 将患者异质性加入病程模型和风险状态构造 \\
+临床专家偏好与不良事件记录 & 重新设定奖励函数权重，校准过度补液和延误处理惩罚 \\
+\bottomrule
+\end{tabular}
+
+\end{frame}
+
+% 22
+\begin{frame}{致谢}
+\centering
+\vspace{0.85cm}
+{\Large 衷心感谢指导教师陈娴老师}
+
+\vspace{0.45cm}
+{\large 感谢陈老师在论文选题、研究思路、模型构建、结果分析和文字修改等方面\\给予我的耐心指导与细致帮助。}
+
+
+
+\end{frame}
+
+\end{document}

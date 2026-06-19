@@ -1,0 +1,861 @@
+﻿%!TEX program = xelatex
+\documentclass[UTF8,a4paper,12pt,openright]{ctexbook}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{indentfirst}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{fancyhdr}
+\usepackage[square,super,comma,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}
+\setCJKmainfont[AutoFakeBold=true]{SimSun}
+\setCJKsansfont[AutoFakeBold=true]{SimHei}
+\setCJKmonofont{FangSong}
+\setCJKfamilyfont{zhsong}[AutoFakeBold=true]{SimSun}
+\setCJKfamilyfont{zhhei}[AutoFakeBold=true]{SimHei}
+\setCJKfamilyfont{zhfs}{FangSong}
+
+\geometry{left=3.17cm,right=3.17cm,top=2.54cm,bottom=2.54cm,head=1.57cm,foot=1.5cm}
+\graphicspath{{../figures/}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+\linespread{1.5}
+\raggedbottom
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{0.45\baselineskip plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{0.45\baselineskip plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{0.45\baselineskip plus 2pt minus 2pt}%
+  \setlength{\belowdisplayshortskip}{0.45\baselineskip plus 2pt minus 2pt}%
+}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\heavyrulewidth}{1bp}
+\setlength{\lightrulewidth}{0.75bp}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\numberwithin{figure}{chapter}
+\renewcommand{\thefigure}{\thechapter-\arabic{figure}}
+\numberwithin{table}{chapter}
+\renewcommand{\thetable}{\thechapter-\arabic{table}}
+\numberwithin{equation}{chapter}
+\renewcommand{\theequation}{\thechapter-\arabic{equation}}
+\captionsetup[figure]{font={small,bf},labelsep=space}
+\captionsetup[table]{position=top,font={small,bf},labelsep=space}
+\lstdefinestyle{pyappendix}{
+    language=Python,
+    basicstyle=\fontsize{9pt}{11pt}\selectfont\ttfamily,
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    numbersep=6pt,
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=false,
+    tabsize=4,
+    showstringspaces=false,
+    captionpos=b,
+    columns=fullflexible,
+    keepspaces=true
+}
+\lstset{style=pyappendix}
+\titleformat{\chapter}{\centering\heiti\zihao{-3}}{第\chinese{chapter}章}{1em}{}
+\titleformat{\section}{\heiti\zihao{4}}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\heiti\zihao{-4}}{\thesubsection}{0.75em}{}
+\titlespacing{\chapter}{0pt}{0pt}{2em}
+\titlespacing{\section}{0pt}{1.2em}{0.8em}
+\titlespacing{\subsection}{0pt}{1.0em}{0.6em}
+\titlecontents{chapter}[0pt]{\zihao{4}\heiti\bfseries}{\contentslabel{4em}}{}{\titlerule*[0.5pc]{.}\contentspage}
+\titlecontents{section}[2em]{\zihao{-4}\heiti\bfseries}{\contentslabel{2.5em}}{}{\titlerule*[0.5pc]{.}\contentspage}
+\titlecontents{subsection}[4.5em]{\zihao{-4}\songti}{\contentslabel{3.5em}}{}{\titlerule*[0.5pc]{.}\contentspage}
+\newcommand{\thesispagenumber}{\zihao{-5}\rmfamily-\thepage-}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[CO]{\songti\zihao{-5}\leftmark}
+\fancyhead[CE]{\songti\zihao{-5}基于强化学习的登革热治疗支持决策模型研究}
+\fancyfoot[C]{\thesispagenumber}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thesispagenumber}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\entocname}{Contents}
+\newcommand{\cleartooddpage}{%
+  \clearpage
+  \ifodd\value{page}\else
+    \thispagestyle{empty}\hbox{}\newpage
+  \fi
+}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.55cm}
+\includegraphics[width=0.46\textwidth]{../figures/tex_assets/xmu_logo_text.jpg}\\[0.9cm]
+{\heiti\zihao{-2}本\quad 科\quad 毕\quad 业\quad 论\quad 文\quad （设\quad 计）}\\[0.45cm]
+{\songti\zihao{4}（主修专业）}\\[1.45cm]
+{\heiti\zihao{2} 基于强化学习的登革热治疗支持决策模型研究}\\[0.75cm]
+{\bfseries\zihao{3} Research on a Reinforcement Learning-Based Decision Support Model for Dengue Treatment}\\[1.35cm]
+\zihao{4}\songti
+
+\begin{center}
+\renewcommand{\arraystretch}{1.65}
+\begin{tabular}{>{\raggedleft\arraybackslash}p{7em}@{\hspace{1.8em}}p{13em}}
+姓\qquad 名: & 孔祥涛 \\
+学\qquad 号: & 37720222204930 \\
+学\qquad 院: & 数学科学学院 \\
+专\qquad 业: & 数学与应用数学 \\
+年\qquad 级: & 2022级 \\
+校内指导老师: & 陈娴\quad 副教授 \\
+\end{tabular}
+\end{center}
+
+\vfill
+{二〇二六年五月二十日}
+\vspace*{0.8cm}
+\end{titlepage}
+
+\cleartooddpage
+\thispagestyle{empty}
+\begin{center}
+{\heiti\zihao{-2}厦门大学本科学位论文诚信承诺书}
+\end{center}
+\vspace{3em}
+{\zihao{4}\linespread{2}\selectfont
+\noindent\hspace*{2em}本人呈交的学位论文是在导师指导下独立完成的研究成果。本人在论文写作中参考其他个人或集体已经发表的研究成果，均在文中以适当方式明确标明，并符合相关法律规范及《厦门大学本科毕业论文（设计）规范》。
+
+\noindent\hspace*{2em}该学位论文为（\qquad \qquad \qquad \qquad \qquad \qquad）课题（组）的研究成果，获得（\qquad \qquad \qquad \qquad）课题（组）经费或实验室的资助，在（\qquad \qquad \qquad \qquad）实验室完成（请在以上括号内填写课题或课题组负责人或实验室名称，未有此项声明内容的，可以不作特别声明）。
+
+\noindent\hspace*{2em}本人承诺辅修专业毕业论文（设计）（如有）的内容与主修专业不存在相同与相近情况。
+
+\vspace{4em}
+\hfill 学生声明（签名）：\qquad\qquad\qquad
+
+\hfill 年\qquad 月\qquad 日
+}
+\cleartooddpage
+
+\pagenumbering{Roman}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thesispagenumber}
+\renewcommand{\headrulewidth}{0pt}
+
+\chapter*{致\quad 谢}
+\noindent\hspace*{2em}时光匆匆，本科阶段的学习生活即将告一段落。在论文完成之际，回顾从选题、查阅文献、建立模型到反复修改成文的整个过程，我深切感受到一篇论文的完成不仅依赖个人努力，也离不开师长、家人和朋友在不同阶段给予的帮助、支持与鼓励。谨在此向所有关心和帮助过我的人致以诚挚的感谢。
+
+首先，衷心感谢我的指导教师陈娴老师。陈老师在论文选题、研究思路、模型构建、结果分析和文字修改等方面给予了我耐心而细致的指导。陈老师严谨的治学态度、清晰的问题意识和认真负责的指导方式，使我在论文写作过程中不断学习如何更规范地提出问题、分析问题和表达结论。
+
+感谢父母一直以来的理解、支持和陪伴。你们在学习和生活中给予我的关心与鼓励，使我能够在遇到压力和困难时保持信心。无论是在平时学习还是论文写作期间，你们始终给予我充分的理解和支持，这是我顺利完成本科阶段学习的重要力量。
+
+感谢朋友们在论文写作期间给予我的帮助、交流和鼓励。在资料查找、思路讨论、排版修改以及日常学习生活中，你们的建议和陪伴都给了我很大支持。与你们的交流让我在遇到问题时能够换一个角度重新思考，也让这段毕业论文写作经历不再只是独自完成任务，而成为一段充实而难忘的成长过程。
+
+同时，感谢厦门大学数学科学学院各位老师在本科阶段给予我的培养和教导。几年来的课程学习和学术训练，使我逐渐建立起数学思维和分析问题的基本能力，也为本文的完成奠定了基础。感谢同学们在学习中的相互帮助和共同进步，这些经历都将成为我珍贵的记忆。
+
+最后，感谢所有在本科阶段给予我帮助、理解和鼓励的人。毕业论文的完成既是对本科阶段学习的一次总结，也是继续前行的新起点。未来我将带着这段经历中获得的知识、方法和感悟，继续认真学习，踏实前行。
+\cleartooddpage
+
+\chapter*{摘\quad 要}
+\noindent\hspace*{2em}登革热支持治疗具有明显的连续决策特征，临床处置通常需要结合病程日、病毒血症、血小板、血细胞比容和预警症状变化持续调整。受限于公开数据中缺少真实逐日补液剂量、监护升级和反事实结局记录，本文不直接学习临床治疗规则，而是基于 Vuong 等公开纵向数据构建一个边界清楚的半机制仿真框架。本文首先拟合病毒血症和血小板的主要病程轨迹，并构造血浆渗漏预警风险分数；随后将血细胞比容、累积补液负荷和支持治疗动作纳入马氏决策过程，定义状态空间、动作空间、状态转移机制和奖励函数；最后使用 Q-learning 在半仿真环境中求解策略，并通过参数敏感性分析检查策略方向的稳健性。结果显示，在当前模型设定下，策略能够形成方向上合理的风险分层行为：普通患者主要对应观察和口服补液，预警风险患者在危险期附近更容易增强支持，重症倾向患者更早出现静脉补液或升级监护。参数分析表明，该分层结构未完全依赖单点参数。但本文结果仍属于方法学仿真，不能解释为已经获得临床验证的最优治疗方案；后续仍需接入包含连续血细胞比容、尿量、生命体征和真实治疗动作的电子健康记录进行校准与验证。
+
+\noindent {\heiti 关键词：}登革热；半机制模型；马氏决策过程；强化学习；Q-learning
+\cleartooddpage
+
+\chapter*{\rmfamily\bfseries Abstract}
+\noindent\hspace*{2em}Supportive care for dengue involves sequential decision-making, as clinical management is repeatedly adjusted according to disease day, viremia, platelet count, hematocrit, and warning signs. Because public datasets usually lack daily fluid therapy, monitoring escalation, and counterfactual outcome records, this study does not directly learn clinical treatment rules. Instead, it develops a semi-mechanistic simulation framework with explicit modeling boundaries based on the publicly available longitudinal dataset of Vuong et al. The study first models the main disease-course trajectories of viremia and platelets, and constructs a plasma-leakage warning risk score. Hematocrit, cumulative fluid burden, and supportive-care actions are then incorporated into a Markov decision process with defined state space, action space, transition mechanism, and reward function. Q-learning is used to solve the semi-simulated environment, and parameter sensitivity analyses are conducted to examine the robustness of the learned policy direction. The results show that, under the current model assumptions, the policy forms a directionally reasonable risk-stratified behavior: ordinary patients are mainly assigned observation or oral rehydration, warning-risk patients receive stronger support around the critical phase, and severe-like patients tend to receive intravenous fluid support or monitoring escalation earlier. Sensitivity analyses suggest that this stratified structure is not fully dependent on a single parameter setting. Nevertheless, the findings remain methodological simulation results rather than clinically validated optimal treatment recommendations. Future work should incorporate electronic health records with continuous hematocrit, urine output, vital signs, and real treatment actions for calibration and validation.
+
+\noindent \textbf{Key Words:} Dengue; semi-mechanistic model; Markov decision process; reinforcement learning; Q-learning
+\cleartooddpage
+
+\tableofcontents
+\cleartooddpage
+\chapter*{\rmfamily\bfseries \entocname}
+\makeatletter
+\@starttoc{entoc}
+\makeatother
+\cleartooddpage
+
+\pagenumbering{arabic}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[CO]{\songti\zihao{-5}\leftmark}
+\fancyhead[CE]{\songti\zihao{-5}基于强化学习的登革热治疗支持决策模型研究}
+\fancyfoot[C]{\thesispagenumber}
+\renewcommand{\headrulewidth}{0.4pt}\chapter{导论}\addcontentsline{entoc}{chapter}{Chapter \thechapter\quad Introduction}
+
+登革热是一类由登革病毒感染引起、主要经伊蚊传播的急性传染病。多数轻症患者表现为自限性发热、肌痛、皮疹或血小板下降，但一部分重症患者会在退热前后进入危险期，出现血浆渗漏、血液浓缩、休克、严重出血或器官损伤等表现。
+
+联合国系统下的世界卫生组织（World Health Organization, WHO）指南将登革热临床管理重点放在预警症状（warning signs）的识别、液体治疗和严密监测上，而非仅区分轻症和重症两个静态标签\citep{WHODengueGuidelines}。美国疾病控制与预防中心（Centers for Disease Control and Prevention, CDC）临床资料同样强调，登革热目前缺少针对病毒本身的常规特异性治疗，临床处理主要依赖支持治疗、补液管理、血细胞比容（hematocrit, HCT）和生命体征监测，以及在高风险状态下及时升级管理\citep{CDCClinicalCareDengue,CDCClinicalFeaturesDengue,CDCYellowBookDengue}。
+
+这类治疗过程具有明显的连续决策特征。医生通常不会在入院第一天一次性决定全部治疗，而是根据病程日、病毒血症、血小板、血细胞比容、尿量、循环状态和预警症状的变化持续调整处理强度。这一过程与强化学习所处理的序列决策问题具有一定对应关系。强化学习是研究“状态--动作--反馈”序列决策的一类方法，经典 Q-learning 可在离散状态和动作空间中学习使长期回报较高的策略\citep{WatkinsDayan1992,SuttonBarto2018}。
+
+近年医疗强化学习研究显示，强化学习可以用于描述重症监护病房（intensive care unit, ICU）治疗、用药剂量和支持治疗这类动态决策问题。较有代表性的是 Komorowski 等提出的人工智能临床决策模型研究，该研究以脓毒症重症监护病房患者为对象，将血管活性药物和静脉补液剂量离散化为治疗动作，并尝试从大规模重症监护数据库中学习治疗策略\citep{Komorowski2018}。在同一方向上，Raghu 等进一步尝试使用连续状态空间和深度强化学习处理脓毒症治疗策略，使模型能够保留更多患者生理状态信息\citep{Raghu2017Sepsis}；Prasad 等将离线强化学习用于重症监护病房机械通气撤机决策，尝试从历史重症监护数据中学习镇静剂量和呼吸机支持策略\citep{Prasad2017Ventilation}；Nemati 等则以肝素这类治疗窗较窄的药物为例，讨论如何从存在偏倚和不完整性的临床给药样本中学习剂量策略\citep{Nemati2016MedicationDosing}。这些研究都给本文深刻的启发：支持治疗可以被整理成连续状态下的动作选择问题；同时，非常重要的是，医疗强化学习对数据完整性的要求较高，尤其需要真实的状态、动作、结局和审慎的离线评估。如果缺少这些条件，模型就不能被解释为临床最优治疗方案\citep{Gottesman2019,Yu2021RLHealthcare}。
+
+相比脓毒症等重症监护病房场景，登革热治疗决策中的强化学习研究仍处在更早期阶段。已有的登革热模型和机器学习研究多集中在病例数预测、暴发预警或风险识别等方面。许多登革热预测模型主要使用气候、监测或病例汇总数据，且模型验证和报告质量仍不充分\citep{Leung2023DenguePredictionReview}。这类研究对公共卫生预警有价值，但通常尚未进入“补液--监测--升级管理”的连续治疗动作建模。
+
+本文在前期也尝试寻找更适合支持治疗强化学习研究的公开数据，例如患者临床监测数据、机器学习风险预测数据和 OpenDengue 这类整理后的公开登革热数据资源\citep{OpenDengue2024}。但是这些数据并无本文所需的患者级逐日治疗记录，例如连续血细胞比容、尿量、生命体征、补液剂量、护理记录、升级监护或重症监护病房级别监测触发时间。本文后文所称急诊医疗服务（emergency medical services，指院前急救、急诊接诊和急诊处置记录）和电子健康记录（electronic health records，指医院信息系统中保存的检验、用药、护理和结局记录），主要指未来模型校准与验证所需的真实临床数据来源。
+
+基于上述数据条件，本文选择 Vuong 等公开在 GitHub 的数据作为基础：该数据虽然也不够全面，但是较完整地保留了病毒血症、血小板和临床结局，适合用于建立自然病程与预警风险状态\citep{Vuong2024,VuongGitHub2024}。
+
+基于上述限制，本文的核心目标不是提出可直接用于临床治疗的登革热强化学习方案，而是在公开数据不足的条件下，先建立一个边界清楚、便于后续扩展的半机制仿真框架。文章围绕三个问题展开。第一，能否利用公开登革热纵向数据建立一个能够区分普通患者（ordinary patient）、预警风险患者（warning-risk patient）和重症倾向患者（severe-like patient）的自然病程模拟模型。第二，能否把病毒血症、血小板、血浆渗漏预警分数、血细胞比容和累积补液负荷组织成一个可用于马氏决策过程（Markov decision process, MDP）和强化学习分析的五元组。第三，在半仿真环境中，最优策略求解算法是否能形成符合医理的支持治疗策略，即对低风险患者保持保守，对预警风险患者增强监测和适度补液，对重症倾向患者更早采取支持治疗或升级监护。因此，本文主要讨论强化学习方法在登革热支持治疗建模中的可行性，而不把仿真结果解释为可直接用于支持临床的治疗方案。
+
+全文结构如下。第二章讨论患者病程建模，利用 Vuong 数据拟合病毒血症、血小板和血浆渗漏预警风险随病程进行的函数，并建立血细胞比容半仿真转移机制。第三章将上述病程模块整理为马氏决策过程系统，定义状态空间、动作空间、状态转移机制和奖励函数。第四章讨论强化学习求解方法，比较几类可行算法，说明本文选择 Q-learning 的原因，并给出训练伪代码和求解结果。第五章围绕血细胞比容病理转移强度、补液动作效应、过度补液惩罚和奖励偏好开展参数分析，检验策略方向是否过度依赖单点参数。总结部分归纳本文在当前数据条件下能够支持的结论、尚未得到真实临床数据支持的内容，以及后续接入真实急诊医疗服务和电子健康记录数据后需要优先补足的部分。
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.0cm and 0.9cm,
+    box/.style={rectangle, rounded corners=2pt, draw=black!60, fill=gray!8, align=center, minimum width=3.15cm, minimum height=0.9cm, font=\small},
+    data/.style={box, fill=blue!7},
+    mech/.style={box, fill=green!7},
+    sim/.style={box, fill=orange!10},
+    outbox/.style={box, fill=purple!7},
+    arrow/.style={-{Stealth[length=2mm]}, thick, draw=black!65}
+]
+\node[data] (vuong) {Vuong 公开数据\\\(V_t,P_t\), 结局标签};
+\node[mech, right=of vuong] (dyn) {半机制病程模型\\病毒--免疫--血小板};
+\node[sim, right=of dyn] (risk) {\(L_t^{leak}\)\\预警风险分数};
+\node[sim, below=of risk] (hct) {血细胞比容与 \(U_t\)\\半仿真动作响应};
+\node[outbox, left=of hct] (mdp) {决策模型\\状态、动作、奖励};
+\node[outbox, left=of mdp] (policy) {策略分析\\风险分层行为};
+
+\draw[arrow] (vuong) -- (dyn);
+\draw[arrow] (dyn) -- (risk);
+\draw[arrow] (risk) -- (hct);
+\draw[arrow] (hct) -- (mdp);
+\draw[arrow] (mdp) -- (policy);
+\end{tikzpicture}
+\caption{本文研究思路图}
+\label{fig:intro_model_flow}
+\end{figure}
+
+再次强调，本文的核心是：讨论强化学习方法在登革热支持治疗建模中的可行性，以及在模型中保留未来接入更多真实临床数据的窗口。求解结果不可以直接作为临床治疗方案。
+
+
+\chapter{患者病程建模与风险状态构造}\addcontentsline{entoc}{chapter}{Chapter \thechapter\quad Patient disease-course modeling and risk-state construction}
+
+世界卫生组织和美国疾病控制与预防中心均强调，登革热临床管理的关键不仅是判断患者是否已经进入重症登革热，还包括尽早识别预警症状，并据此调整补液强度、监测和转诊\citep{WHODengueGuidelines,CDCClinicalFeaturesDengue}。因此，本文没有把患者简单划分为轻症和重症两类，而是更关注普通病程、血浆渗漏风险和重症倾向之间的连续过渡。
+
+在可获得的公开数据中，Vuong 等整理的越南患者数据较适合本文模型：其优势在于患者规模较大，包含病程日、病毒血症、血小板和临床结局；不足在于缺少完整的治疗动作、补液剂量、连续血细胞比容、尿量和生命体征记录。因此，本文用该数据支持自然病程和风险分层建模；对于真实临床治疗动作的因果效果，则仍需依赖后续包含治疗记录的临床数据进一步验证。
+
+本文将患者状态分为三类：普通患者表示未出现明显血浆渗漏或重症结局的患者；预警风险患者表示血浆渗漏预警分数较高、需要更密切观察的患者；重症倾向患者表示具有重症倾向的高风险患者。这里的分类主要服务于后续决策分析，并不等同于真实临床诊断分组。
+
+理想的数据应包含每名患者每日的血细胞比容、尿量、血压、脉压、补液剂量、护理记录和最终结局，并能够记录医生在不同病程阶段选择相应处理动作的依据。但现有公开数据难以达到这一要求。本文因此先从相对可靠的病毒血症和血小板记录入手，再谨慎地把临床支持治疗原则转化为可仿真的动作空间；后续接入更多真实数据和患者条件后，模型内容仍需继续扩展。
+
+
+\section{数据可视化}\addcontentsline{entoc}{section}{\thesection\quad Data visualization}
+
+本文首先按临床结局将 Vuong 数据划分为普通组（Ordinary）、仅血浆渗漏组（Leakage-only）和重症组（Severe）三类，选取三组患者数据的中位数描点制作曲线，条带表示25和75百分位数。该划分不是为了在最终模型中固定建立三套患者模型，而是为了提取病程方向。
+
+从图中可以看到：普通组更接近登革热自然恢复过程：病毒血症随病程推进下降，血小板在下降后逐渐回升；仅血浆渗漏组和重症组则表现出更高的早期病毒血症和更深的血小板下降，重症组的偏离更明显。但是，这三组患者的数据并没有完全分离，而是存在重叠和连续过渡的趋势。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{../figures/tex_assets/group_vp_dashboard.png}
+    \caption{Vuong 数据中普通组、仅血浆渗漏组和重症组患者的病毒血症与血小板轨迹。}
+    \label{fig:vp_group_visualization}
+\end{figure}
+
+
+这一结果给后续建模提供了一个基本判断：若只使用时间作自变量拟合病毒血症与血小板，即\(V(t)\) 和 \(P(t)\) 曲线，模型将难以生成预警风险患者或重症倾向患者。因此，本文下一步将经验轨迹转化为可调参数的半机制动力系统。该处理的主要目的，是在承认公开数据尚不能支撑完整个体模型的前提下，尽量保留已观察到的病程差异，为后续马氏决策过程分析提供具有数据依据的患者生成环境。
+
+
+\section{病毒血症与血小板的半机制动力学建模}\addcontentsline{entoc}{section}{\thesection\quad Semi-mechanistic modeling of viremia and platelets}
+
+Vuong 等的原始研究并不是简单用病程日拟合一条病毒血症曲线。该研究汇总越南三项纵向研究中的 2340 名登革热患者资料，包含逐日病毒血症、血小板计数、疾病严重程度、血浆渗漏结局及病毒血清型等信息；在统计方法上，作者使用随机效应模型处理病毒血症动力学，并考虑检测下限导致的左删失问题，同时用 landmark 分析、随机效应模型和广义估计方程下的 logistic 回归分析病毒血症对后续血小板和临床结局的影响\citep{Vuong2024}。因此，Vuong 的模型重点在于利用多来源患者信息刻画病毒血症下降速度、血小板变化和临床结局之间的统计联系。
+
+本文没有直接沿用 Vuong 的完整统计模型，原因并不是该模型不重要，而是研究对象不同。本文后续需要把患者病程模型放入包含治疗动作和状态响应的决策环境中，除了自然病程，还必须定义治疗动作及其状态响应。但 Vuong 公开数据虽然包含较完整的病毒血症和血小板记录，却不包含逐日补液剂量、监护升级、尿量、血压、护理记录和真实动作反馈等信息。如果在缺少这些状态--动作响应数据的情况下，把年龄、血清型、既往感染、疾病阶段等多维因素全部接入决策环境，模型很容易变得复杂但不可解释，甚至把自然病程差异误写成治疗动作效果。因此，本文选择较克制的处理方式：先用 Vuong 数据校准病毒血症和血小板的主要群体轨迹，再把患者异质性压缩为少数方向明确的参数扰动。后续若能接入更完整的真实治疗记录，这些患者条件仍可重新加入参数层级或状态空间中。
+
+为避免把病毒血症仅仅看成病程日的经验函数，本文参考 Clapham 等关于登革病毒体内动力学的建模思路。Clapham 早期工作主要针对 DENV-1 感染建立体内病毒动力学模型\citep{Clapham2014DENV1}；随后 Clapham 等进一步在越南患者数据中分析登革病毒与抗体反应，研究对象包括DENV-1和DENV-2，并提示抗体反应可能参与病毒清除过程\citep{Clapham2016}。这类模型的价值在于，它不只描述在病程日各天的病毒含量，而是把病毒变化拆解为靶细胞感染、感染细胞清除、病毒复制、自然清除和免疫抗体介导清除等过程。其不足也需要明确：Clapham 方程并不是为本文的治疗动作仿真设计的，其原研究与Vuong数据集并不一致。
+
+基于上述考虑，本文借用 Clapham 方程的结构，而不照搬其全部参数含义。为使符号不过度冗长，下文用 \(V_t\) 和 \(P_t\) 表示离散病程日 \(t\) 上的病毒血症和血小板状态。但这里的 \(V_t\) 和 \(P_t\) 并不表示只由时间决定的单变量函数，而是由初始状态、患者风险类别和动力系统参数共同生成的轨迹。对风险组 \(g\)，本文使用的半机制方程组如下：
+
+\begingroup
+\setlength{\abovedisplayskip}{0.28\baselineskip plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{0.28\baselineskip plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{0.28\baselineskip plus 1pt minus 1pt}
+\setlength{\belowdisplayshortskip}{0.28\baselineskip plus 1pt minus 1pt}
+\begin{equation}
+\label{eq:disease-dynamics}
+\left\{
+\begin{aligned}
+\frac{dX_g}{dt} &= -\beta_0 X_g V_g,\\
+\frac{dI_g}{dt} &= \beta_0 X_g V_g - \delta_0 I_g,\\
+\frac{dV_g}{dt} &= m_{\mathrm{prod},g}p_0 I_g
+-m_{\mathrm{clear},g}c_0V_g
+-m_{\mathrm{immune},g}k_0A_gV_g,\\
+\frac{dA_g}{dt} &= m_{\mathrm{immune},g}s_{A0}I_g-d_{A0}A_g,\\
+\frac{dP_g}{dt} &= \rho_{P0}(P_0-P_g)
+-m_{\mathrm{plt},g}\gamma_{V0}\Phi(V_g)P_g
+-m_{\mathrm{plt},g}\gamma_{A0}\Psi(A_g)P_g.
+\end{aligned}
+\right.
+\end{equation}
+\endgroup
+
+其中 \(X_g,I_g,V_g,A_g,P_g\) 分别表示风险组 \(g\) 下的靶细胞、感染细胞、病毒血症、简化免疫反应和血小板计数。带下标 0 的参数表示普通组基线参数；\(m_{\mathrm{prod},g}\)、\(m_{\mathrm{clear},g}\)、\(m_{\mathrm{immune},g}\) 和 \(m_{\mathrm{plt},g}\) 分别表示病毒复制压力、病毒清除能力、免疫反应强度和血小板损伤强度的严重度乘子。也就是说，\(m_{\mathrm{prod},g}\) 主要放大感染细胞产毒项，\(m_{\mathrm{clear},g}\) 调整病毒自然清除项，\(m_{\mathrm{immune},g}\) 同时调整免疫生成与免疫介导清除项，\(m_{\mathrm{plt},g}\) 则放大病毒和免疫压力对血小板的损伤项。普通组取四个乘子均为 1。这样处理的意义在于：不同风险患者可以通过病毒复制压力、清除能力、免疫反应强度和血小板损伤强度的扰动生成，而不是简单平移一条平均曲线。
+
+在具体校准中，本文先用普通组每日中位数轨迹校准普通患者的基线参数，再用仅血浆渗漏组和重症组相对于普通组的轨迹差异确定严重度扰动。具体数学处理可概括为四步。第一，按临床分组 \(g\) 和病程日 \(t\) 计算病毒血症与血小板的每日中位数轨迹：
+\begin{equation}
+\label{eq:median-trajectories}
+\tilde V_g(t)=\operatorname{median}\{V_{i,t}:i\in g\},\qquad
+\tilde P_g(t)=\operatorname{median}\{P_{i,t}:i\in g\}.
+\end{equation}
+第二，从这些轨迹中提取早期病毒载量水平、中期病毒持续性、病毒清除斜率、血小板最低点和血小板下降幅度等特征。例如，
+\begin{equation}
+\label{eq:viral-features}
+\bar V_g^{(1:3)}=\frac{1}{3}\sum_{t=1}^{3}\tilde V_g(t),\qquad
+\bar V_g^{(4:6)}=\frac{1}{3}\sum_{t=4}^{6}\tilde V_g(t).
+\end{equation}
+\begin{equation}
+\label{eq:clearance-platelet-features}
+\kappa_g=\max\{-\operatorname{slope}(\tilde V_g(t),\,t=1,\ldots,7),\,0.01\},\qquad
+D_g=\tilde P_g(1)-\min_{1\leq t\leq 7}\tilde P_g(t).
+\end{equation}
+其中 \(\kappa_g\) 用第 1--7 天病毒血症中位数轨迹斜率的相反数近似表示病毒清除强度，\(D_g\) 表示血小板下降幅度。第三，将仅血浆渗漏组和重症组的特征与普通组 \(o\) 进行差值或比例比较：
+\begin{equation}
+\label{eq:severity-deltas}
+\Delta_g^{early}=\bar V_g^{(1:3)}-\bar V_o^{(1:3)},\quad
+\Delta_g^{mid}=\bar V_g^{(4:6)}-\bar V_o^{(4:6)}.
+\end{equation}
+\begin{equation}
+\label{eq:severity-ratios}
+R_g^{clear}=\frac{\kappa_g}{\kappa_o},\quad
+R_g^{plt}=\frac{D_g}{D_o}.
+\end{equation}
+随后通过单调且有上下界的映射函数转化为严重度乘子，例如可写为
+\begin{equation}
+\label{eq:severity-prod}
+m_{\mathrm{prod},g}=\operatorname{clip}\{1+a_1\Delta_g^{early}+a_2\max(\Delta_g^{mid},0),\,1,\,1.8\}.
+\end{equation}
+\begin{equation}
+\label{eq:severity-clear-plt}
+m_{\mathrm{clear},g}=\operatorname{clip}\{1/R_g^{clear},\,0.45,\,1\},\qquad
+m_{\mathrm{plt},g}=\operatorname{clip}\{R_g^{plt},\,1,\,2.8\}.
+\end{equation}
+其中 \(\operatorname{clip}(x,l,u)=\min\{\max(x,l),u\}\)，用于避免少数病程日的噪声导致参数过度偏离。第四，将这些乘子代入半机制动力系统进行数值模拟，并检查模拟轨迹是否能够保留病毒血症下降和血小板先降后升的主要方向。基线参数如表~\ref{tab:ordinary_baseline_params} 所示。需要强调的是，这些数值是为复现实测群体轨迹而得到的模型参数，不能直接解释为个体层面的生理常数。
+
+\vspace{-0.3em}
+\begin{table}[H]
+\centering
+\caption{普通组校准得到的普通患者基线动力系统参数}
+\label{tab:ordinary_baseline_params}
+\zihao{5}
+\renewcommand{\arraystretch}{0.9}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lll@{\hspace{1.2em}}lll}
+\toprule
+参数 & 数值 & 含义 & 参数 & 数值 & 含义 \\
+\midrule
+\(\beta\) & \(0.00512\) & 病毒感染效率 & \(s_A\) & \(0.31551\) & 免疫反应生成强度 \\
+\(\delta\) & \(0.25266\) & 感染细胞清除率 & \(d_A\) & \(0.27785\) & 免疫反应衰减率 \\
+\(p\) & \(95768.50\) & 感染细胞产毒率 & \(\rho_P\) & \(0.35929\) & 血小板恢复速度 \\
+\(c\) & \(0.02035\) & 病毒自然清除率 & \(\gamma_V\) & \(0.001206\) & 病毒相关血小板损伤 \\
+\(k\) & \(4.99988\) & 免疫介导清除强度 & \(\gamma_A\) & \(1.81275\) & 免疫相关血小板损伤 \\
+\(V_0\) & \(1.467\times 10^8\) & 初始病毒血症水平 & \(I_0\) & \(0.00830\) & 初始感染细胞水平 \\
+\(P_0\) & \(199.80\) & 基准血小板水平 & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+\vspace{-0.8em}
+
+严重度扰动主要由四个倍数表示：病毒复制压力 \(m_{\mathrm{prod}}\)、病毒清除能力 \(m_{\mathrm{clear}}\)、免疫反应强度 \(m_{\mathrm{immune}}\) 和血小板损伤强度 \(m_{\mathrm{plt}}\)。在校准后，仅血浆渗漏组的四个倍数分别为 \(1.15\)、\(0.90\)、\(0.90\)、\(1.30\)；重症组分别为 \(1.30\)、\(0.75\)、\(0.80\)、\(1.80\)。这些倍数只表示在本文模型中生成更高风险轨迹所需的方向性扰动。
+
+
+
+校准后的动力系统能够复现三类患者在病毒血症下降和血小板恢复上的主要方向。普通患者对应较温和的病毒复制压力和血小板损伤；预警风险患者和重症倾向患者则通过参数扰动表现出更高早期病毒载量、更慢清除和更深血小板下降。本文不把这一结果解释为个体预测能力，而把它作为后续决策环境的自然病程生成模块。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{../figures/tex_assets/calibrated_viremia_platelet.png}
+    \caption{半机制动力系统校准后的病毒血症和血小板轨迹。}
+    \label{fig:mechanistic_calibration}
+\end{figure}
+\vspace{-0.6em}
+
+图~\ref{fig:mechanistic_calibration} 主要用于检查模型方向是否与数据趋势一致，而不是展示精确拟合。校准后的曲线能够保留登革热病程中较核心的两个形态：病毒血症逐渐下降，血小板先下降后恢复。不同风险组之间的差异也能通过参数扰动体现出来。这满足了后续马氏决策过程分析的基本要求：患者状态并非任意设定，而是来自一个能够复现主要病程趋势的生成过程。
+
+同时，图~\ref{fig:mechanistic_calibration} 也显示出当前模型的局限：曲线与真实数据并非较好贴合，尤其在不同风险组的局部峰值、下降速度和血小板恢复阶段仍存在偏差。首先，这一结果体现了Clapham动力系统的局限性：并没有考虑到患者的其他条件，也并未充分仿真患者的病理状态。其次，本文使用按结局组整理后的群体轨迹拟合，调整的参数有限，而真实患者的病程差异并不只由普通组、仅血浆渗漏组和重症组三类标签决定，本文将患者异质性全部归入少数参数，模型难以在每个时间点都实现精确贴合。
+
+虽然有诸多局限，但是这不影响本文的研究进程，因为已经构建了一个较可靠的自然病理模型，并且体现了不同风险患者在病毒血症和血小板轨迹上的主要差异方向。后续的决策分析并不依赖于模型在每个时间点的精确拟合，而是依赖于模型能够生成具有数据依据的病程轨迹，并且能够通过参数扰动体现出不同风险状态之间的差异。
+
+\section{血浆渗漏预警风险分数构建}\addcontentsline{entoc}{section}{\thesection\quad Construction of plasma-leakage warning risk score}
+
+在得到病毒血症和血小板轨迹后，本文进一步构建血浆渗漏预警风险分数 \(L_t^{leak}\)。下文记 \(V_t\) 为离散病程日 \(t\) 上的病毒血症状态，\(P_t\) 为同一病程日上的血小板状态；二者由前文半机制动力系统按患者风险类别和参数扰动共同生成。该分数的作用不是给出严格诊断概率，而是把病毒血症、血小板及其变化趋势转化为一个连续风险量，使后续马氏决策过程不只依赖离散结局标签。具体而言，本文利用病程日、病毒血症、血小板及二者的变化趋势拟合 Vuong 数据中的血浆渗漏标签，并将模型输出重新定义为相对预警风险分数。
+
+具体地，本文将该映射写为
+\begin{equation}
+\label{eq:leakage-score}
+\begin{aligned}
+L_{t+1}^{leak}
+= \sigma\!\big(&
+\alpha+\beta_1 z(t+1)+\beta_2 z(\log_{10}V_{t+1})+\beta_3 z(P_{t+1})\\
+&+\beta_4 z(\Delta \log_{10}V_{t+1})+\beta_5 z(\Delta P_{t+1})
+\big).
+\end{aligned}
+\end{equation}
+其中
+\begin{equation}
+\label{eq:leakage-differences}
+\Delta \log_{10}V_{t+1}=\log_{10}V_{t+1}-\log_{10}V_t,\qquad
+\Delta P_{t+1}=P_{t+1}-P_t.
+\end{equation}
+\(\sigma(x)=1/(1+e^{-x})\) 为 logistic 函数，\(z(\cdot)\) 表示按训练集均值和标准差标准化后的变量；缺失值在代码中先用训练集对应变量的中位数填补。最终模型为 L2 正则 logistic 回归，并使用按患者编号分组的交叉验证，以减少同一患者不同病程日同时进入训练集和测试集造成的信息泄漏。根据输出参数，截距 \(\alpha=-0.0917\)，标准化变量系数依次为 \(0.1979,0.5821,-0.3630,-0.1387,-0.0176\)。因此，较高的病毒血症、较低的血小板和较晚病程日在该模型中总体对应更高的 \(L_t^{leak}\)，而变化量项主要用于补充病程趋势信息。
+
+也就是说，在每一个离散病程日，模型先由前文半机制动力系统生成 \(V_{t+1}\) 和 \(P_{t+1}\)，再结合相邻两日变化量计算 \(L_{t+1}^{leak}\)。这样设置的原因是，血浆渗漏风险不只与某一时点的病毒血症或血小板绝对值有关，也与病毒清除过程、血小板下降和恢复趋势有关。
+
+这种处理与临床判断的逻辑基本一致：登革热危险期并不只由某一天的单个指标决定，而常常表现为病毒血症下降过程、血小板下降深度、恢复速度和血浆渗漏表现之间的组合关系。本文把这些信息压缩为 \(L_t^{leak}\)，主要是为了给后续状态空间提供一个可连续变化的风险维度。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.42\textwidth]{../figures/tex_assets/best_model_calibration_curve.png}
+    \caption{\(L_t^{leak}\) 模型校准曲线。}
+    \label{fig:L_calibration_curve}
+\end{figure}
+
+图~\ref{fig:L_calibration_curve} 中，蓝色虚线表示理想校准情形，即模型给出的平均预测值与实际观察到的血浆渗漏发生率完全一致；橙色折线表示本文模型在不同预测分数区间内对应的真实观察比例。若橙色折线越接近蓝色虚线，说明预测分数越接近可解释为概率。当前结果并未达到这一要求：橙色折线整体位于蓝色虚线下方，说明模型输出的数值偏高，实际观察到的血浆渗漏比例低于模型预测值。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.58\textwidth]{../figures/tex_assets/L_distribution_by_outcome_group.png}
+    \caption{不同临床结局组患者层面的最大 \(L_t^{leak}\) 分布。}
+    \label{fig:L_distribution_group}
+\end{figure}
+
+图~\ref{fig:L_distribution_group} 进一步从患者层面检查了这个分数是否有用。可以看到，普通组、仅血浆渗漏组和重症组的最大 \(L_t^{leak}\) 整体呈现逐步升高趋势。这个趋势并不强到足以支持临床诊断，但对本文已经有意义：它说明 \(L_t^{leak}\) 至少能为马氏决策过程提供一个连续的风险排序，使模型不必只依赖离散的轻症与重症标签。对一个早期模型来说，这种连续状态量比硬分类更适合作为后续决策输入。
+
+\section{病程模块与建模边界}\addcontentsline{entoc}{section}{\thesection\quad Disease-course module and modeling boundaries}
+
+经过上述处理，本文形成如下病理逻辑链条：
+\begin{equation}
+\label{eq:pathology-chain}
+(\log_{10}V_t,P_t,\Delta\log_{10}V_t,\Delta P_t,t)
+\longrightarrow
+L_t^{leak}
+\longrightarrow
+H_t,\Delta H_t
+\longrightarrow
+\text{支持治疗动作}.
+\end{equation}
+其中，如前所述，\(V_t\) 和 \(P_t\) 分别表示离散病程日上的病毒血症和血小板状态；\(L_t^{leak}\) 表示血浆渗漏通路上的相对预警风险；血细胞比容转移和动作效应则属于半仿真设定。这样划分的目的，是把真实数据支持的自然病程、文献机制支持的动力学方向，以及后续决策环境中的动作响应假设分开处理。本文后文的策略分析建立在这一边界上，不能被解释为已经从真实临床治疗记录中学习出完整处置规则。
+
+这里需要进一步说明 \(L_t^{leak}\) 到 \(H_t,\Delta H_t\) 的含义。登革热危险期的重要问题之一是血浆渗漏：当血管通透性增加时，血浆成分外渗，血液相对浓缩，临床上可表现为血细胞比容升高。本文的 \(L_t^{leak}\) 并不等于真实血浆渗漏概率，而是根据病程日、病毒血症、血小板及其变化趋势得到的相对预警风险分数。因此，从 \(L_t^{leak}\) 到 \(H_t\) 的连接并不是说本文已经观测到每名患者的真实 HCT 变化，而是把血浆渗漏风险升高会推动血液浓缩风险升高这一临床真实趋势，转化为一个可仿真的状态通道。相应地，\(H_t\) 表示模型中的血细胞比容状态，\(\Delta H_t\) 表示相邻病程日之间的变化方向，用于区分 HCT 稳定、上升或下降。
+
+在半机制转移中，本文将这一关系写为
+\begin{equation}
+\label{eq:hct-transition}
+H_{t+1}=H_t+\alpha_L L_t^{leak}-\beta(a_t)G(H_t,L_t^{leak})-\alpha_RR_t+\varepsilon^H_t.
+\end{equation}
+其中，\(\alpha_L L_t^{leak}\)表示血浆渗漏预警风险对血液浓缩和HCT上升的推动；\(\beta(a_t)G(H_t,L_t^{leak})\) 表示补液动作对 HCT 上升趋势的抑制，其强度随动作 \(a_t\) 改变；\(\alpha_RR_t\) 表示恢复期血浆渗漏减轻、外渗液体重吸收后 HCT 稳定或下降的方向；\(\varepsilon^H_t\) 表示未建模的个体差异和测量扰动。也就是说，补液动作在本文模型中的主要作用不是直接改变病毒血症或血小板，而是通过 HCT 和累积补液负荷影响患者状态。
+
+本文没有把 HCT 建成完全连续、可精确预测的临床轨迹，而是在进入后续决策模型时将 \(H_t\) 与 \(\Delta H_t\) 离散化处理。需要说明的是，连续化和离散化本身并不是本文结论的核心差异；本文选择离散化，主要是为了让 HCT 的表达方式与当前数据条件和临床观察节奏相匹配。第一，当前公开数据缺少患者级连续 HCT、真实补液剂量和逐日治疗动作记录，连续 HCT 模型会给人一种参数精度高于数据支持程度的印象。第二，本文模拟的是临床中的 HCT 检测和复查过程，而不是重症监护病房中连续监护的生理曲线；在普通住院或急诊观察场景中，HCT 通常是在若干小时或每日复查时被观察到，医生依据这些离散时点的变化判断是否存在血液浓缩加重或恢复。第三，从临床决策角度看，支持治疗通常更关心 HCT 是否处于正常、升高、明显升高以及是否继续上升等风险区间，而不是仿真环境中某个小数点后的精确数值。因此，本文保留 HCT 的方向性和分层信息，但不声称能够重建真实患者的连续 HCT 曲线。
+
+\chapter{马氏决策过程}\addcontentsline{entoc}{chapter}{Chapter \thechapter\quad Markov decision process}
+
+\section{马氏决策过程原理}\addcontentsline{entoc}{section}{\thesection\quad Principle of Markov decision process}
+
+设 \(\{X_t,t=0,1,2,\ldots\}\) 为离散时间随机过程，\(X_t\) 表示系统在时刻 \(t\) 所处的状态，所有可能取值构成状态空间 \(\mathcal{S}\)。若对任意 \(t\) 和任意状态序列 \(s_0,s_1,\ldots,s_{t+1}\)，有
+\begin{equation}
+\label{eq:markov-property}
+P(X_{t+1}=s_{t+1}\mid X_0=s_0,\ldots,X_t=s_t)
+=P(X_{t+1}=s_{t+1}\mid X_t=s_t).
+\end{equation}
+则称该随机过程具有马氏性。这个条件表示：在已知当前状态的情况下，下一时刻状态的概率分布只由当前状态决定，而不需要再依赖完整历史。
+
+马氏决策过程是在马氏链基础上加入动作控制和奖励评价后的序列决策模型。也就是说，系统下一步如何变化不仅取决于当前状态，还取决于决策者在当前状态下采取的动作；同时，每次状态转移都会产生一个奖励或代价，用于评价该动作是否有利。因此，MDP 适合刻画“观察当前状态--采取干预--进入下一状态--获得反馈--继续调整”的动态决策问题。
+
+一个离散时间 MDP 通常写成五元组
+\begin{equation}
+\label{eq:mdp-tuple}
+\mathcal{M}=(\mathcal{S},\mathcal{A},P,R,\gamma).
+\end{equation}
+其中，\(\mathcal{S}\) 为状态空间，元素 \(s\in\mathcal{S}\) 表示系统在某一时刻的状态；\(\mathcal{A}\) 为动作空间，元素 \(a\in\mathcal{A}\) 表示在该状态下可以采取的决策；\(P\) 为状态转移概率，\(P(s'|s,a)\) 表示在状态 \(s\) 下采取动作 \(a\) 后转移到状态 \(s'\) 的概率；\(R\) 为奖励函数，用于评价一次决策带来的即时收益或代价；\(\gamma\in[0,1]\) 为折扣因子，用于衡量未来奖励在当前决策中的重要性。
+
+对于 MDP，马氏性相应写为：在已知当前状态和当前动作时，下一状态的条件分布不再依赖更早的历史：
+\begin{equation}
+\label{eq:mdp-markov-property}
+P(s_{t+1}|s_0,a_0,s_1,a_1,\ldots,s_t,a_t)=P(s_{t+1}|s_t,a_t).
+\end{equation}
+这个假设并不是说历史信息没有意义，而是要求建模者把足以影响后续演化的主要信息压缩进当前状态 \(s_t\)。在本文中，病程日、病毒血症、血小板、血浆渗漏预警、血细胞比容和累积补液负荷共同构成状态，就是为了尽量让当前状态能够代表患者下一步变化所需的关键信息。
+
+在给定策略 \(\pi\) 后，策略表示状态到动作的选择规则，确定性策略可写为 \(a=\pi(s)\)，随机策略可写为 \(\pi(a|s)\)。为了评价策略的好坏，定义状态价值函数
+\begin{equation}
+\label{eq:state-value}
+V^\pi(s)=\mathbb{E}_{\pi}\left[\sum_{k=0}^{\infty}\gamma^k r_{t+k}\mid s_t=s\right].
+\end{equation}
+以及动作价值函数
+\begin{equation}
+\label{eq:action-value}
+Q^\pi(s,a)=\mathbb{E}_{\pi}\left[\sum_{k=0}^{\infty}\gamma^k r_{t+k}\mid s_t=s,a_t=a\right].
+\end{equation}
+前者表示从状态 \(s\) 出发并遵循策略 \(\pi\) 时的长期期望回报，后者表示在状态 \(s\) 先采取动作 \(a\)，之后再遵循策略 \(\pi\) 时的长期期望回报。
+
+本文使用MDP，正是因为登革热病程具有逐日观察、风险分层和反复调整处理强度的特点。患者的病毒血症、血小板、血浆渗漏风险和血细胞比容会随病程变化，医生也需要根据这些变化决定继续观察、补液、加强补液或升级监护。将这一过程写成 MDP，可以把前文半机制病程模型转化为可训练、可检查的决策环境。
+
+需要再次说明的是，本文 MDP 仍属于半仿真设定。公开数据主要支持病毒血症、血小板和临床结局等自然病程信息；治疗动作对血细胞比容和补液负荷的影响则来自指南原则和半机制假设。因此，本章建立的是用于方法验证和敏感性分析的决策环境，不能解释为真实临床治疗流程已经被完整学习。
+
+\section{马氏决策过程五元组}\addcontentsline{entoc}{section}{\thesection\quad Five elements of the Markov decision process}
+
+\subsection{状态空间}\addcontentsline{entoc}{subsection}{\thesubsection\quad State space}
+
+本章将前文病程模块整理为马氏决策过程。状态定义为
+\begin{equation}
+\label{eq:state-space}
+s_t=(t,\log_{10}V_t,P_t,\Delta\log_{10}V_t,\Delta P_t,L_t^{leak},H_t,\Delta H_t,U_t,C_t).
+\end{equation}
+为便于说明，各状态变量可分为三组：
+\begin{enumerate}
+    \item \textbf{自然病程变量}：\(t,\log_{10}V_t,P_t,\Delta\log_{10}V_t,\Delta P_t\)。其中 \(t\) 表示病程日，\(\log_{10}V_t\) 表示病毒血症水平，\(P_t\) 表示血小板计数，两个差分项表示病毒血症和血小板在相邻病程日之间的变化方向。它们主要来自第二章校准的自然病程模块。
+    \item \textbf{预警风险变量}：\(L_t^{leak}\) 和 \(C_t\)。其中 \(L_t^{leak}\in[0,1]\) 表示血浆渗漏 warning-risk 分数，\(C_t\) 表示简化患者类别，例如普通患者、预警风险患者和重症倾向患者。该组变量用于压缩病程日、病毒血症和血小板共同提示的风险状态。
+    \item \textbf{动作响应变量}：\(H_t,\Delta H_t,U_t\)。其中 \(H_t\) 表示血细胞比容，\(\Delta H_t=H_t-H_{t-1}\) 表示 HCT 是否继续上升，\(U_t\) 表示累积补液负荷。该组变量是动作可以影响的主要通道：补液动作不直接降低病毒血症或升高血小板，而是通过抑制 HCT 上升趋势并增加液体负荷来改变后续状态。
+\end{enumerate}
+
+本文暂不纳入年龄、血清型、尿量、血压、脉压和合并症等变量，并不是认为它们不重要，而是因为当前公开数据不足以支持这些变量进入状态动作转移机制。未来接入真实医院数据后，这些变量应优先补充。
+
+这一状态空间的设计主要基于两点考虑。第一，状态变量应尽量保留真实数据能够支持的内容，避免引入公开数据中无法支撑的临床细节。第二，状态空间需要为治疗动作预留响应通道，因此加入 \(H_t\)、\(\Delta H_t\) 和 \(U_t\)。换言之，\(V_t\)、\(P_t\) 和 \(L_t^{leak}\) 主要描述患者自然病程和风险变化方向，血细胞比容和补液负荷则用于表达治疗动作可能影响的状态维度。
+
+\subsection{动作空间}\addcontentsline{entoc}{subsection}{\thesubsection\quad Action space}
+
+本文将动作空间离散化为
+\begin{equation}
+\label{eq:action-space}
+\mathcal{A}=\{a^0,a^1,a^2,a^3,a^4\}.
+\end{equation}
+\begin{table}[H]
+\centering
+\caption{本文动作空间及其对补液项的模型化影响}
+\label{tab:action_space_fluid_effect}
+\zihao{5}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.88}
+\begin{tabular}{>{\centering\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}}
+\toprule
+动作 & 临床含义 & 选动作依据 & 对补液项的影响 \\
+\midrule
+\(a^0\) & 观察与常规监测 & 低 \(L_t^{leak}\)、HCT 未升高、\(\Delta H_t\leq0\) & 无额外补液，\(\beta(a^0)=0,u(a^0)=0\) \\
+\(a^1\) & 口服补液与加强随访 & 轻度风险或轻度 HCT 上升，需要维持液体摄入 & 轻度抑制 HCT 上升，液体负荷小幅增加 \\
+\(a^2\) & 普通静脉等渗晶体液补液 & 预警风险增加、血小板较低或 HCT 上升 & 中等抑制 HCT 上升，液体负荷明显增加 \\
+\(a^3\) & 加强静脉补液或短程快速补液 & 高 \(L_t^{leak}\)、HCT 升高并继续上升 & 较强抑制 HCT 上升，但过度补液风险也最高 \\
+\(a^4\) & 升级监护或 ICU 级别监测 & 高风险状态下需要更高频监测和快速评估 & 不直接产生补液效应，\(\beta(a^4)=0,u(a^4)=0\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+上述五类动作并非任意设定，而是严格参照 WHO 和 CDC 关于登革热临床管理的核心原则进行离散化：低风险状态以观察、常规监测和口服补液为主；出现预警风险、HCT 升高或血小板下降时，提高补液和监测强度；当风险进一步升高或普通处理不足以控制病情时，转向加强静脉补液或升级监护。
+
+这里还需要强调：\(a^4\) 不是直接治疗药物，也不直接降低病毒血症、血浆渗漏或血细胞比容，它表示更高频率的监测、快速评估和及时调整治疗；补液动作在本文模型中主要通过血细胞比容和累积补液负荷 \(U_t\) 影响状态，而不直接改变 \(V_t\) 或 \(P_t\)。
+
+动作空间没有进一步细分为具体补液速率、补液种类或抢救流程，是因为这些细节需要真实住院治疗记录支持。本文将动作压缩为五类，属于建模上的折中处理：该设定降低了临床细节分辨率，但保留了支持治疗强度从低到高的基本顺序。
+
+\subsection{状态转移概率}\addcontentsline{entoc}{subsection}{\thesubsection\quad State transition}
+
+理想情况下，状态转移概率 \(P(s_{t+1}|s_t,a_t)\) 应由真实医院纵向数据中的 \((s_t,a_t,s_{t+1})\) 学习得到。但可用公开数据主要支持自然病程，而缺少真实治疗动作和反事实结局。因此，本文不显式估计完整的转移概率矩阵，而是采用半机制转移函数生成下一日状态：
+\begin{equation}
+\label{eq:transition-system}
+\left\{
+\begin{aligned}
+V_{t+1},P_{t+1} &= F_{\theta}(V_t,P_t,C_t),\\
+L_{t+1}^{leak} &= f_L(t+1,\log_{10}V_{t+1},P_{t+1},\Delta\log_{10}V_{t+1},\Delta P_{t+1}),\\
+H_{t+1} &= H_t+\alpha_L L_t^{leak}-\beta(a_t)G(H_t,L_t^{leak})-\alpha_RR_t+\varepsilon^H_t,\\
+U_{t+1} &= \lambda_U^{decay}U_t+u(a_t).
+\end{aligned}
+\right.
+\end{equation}
+其中 \(F_{\theta}\) 来自第二章中校准得到的病毒与血小板动力系统，用于生成下一病程日的 \(V_{t+1}\) 和 \(P_{t+1}\)；\(f_L\) 则对应第二章中由病程日、病毒血症、血小板及其变化量定义的 logistic 风险映射。血细胞比容方程表达的是保守设定：血浆渗漏推动血细胞比容上升，补液主要抑制血细胞比容上升趋势，同时增加累积补液负荷。参数 \(\alpha_L,\beta(a_t),\alpha_R,\lambda_U^{decay}\) 不能解释为真实临床常数，主要服务于后续敏感性分析。
+
+具体到第三个方程，\(\alpha_L L_t^{leak}\) 表示前文血浆渗漏预警分数对 HCT 上升风险的推动；\(\beta(a_t)G(H_t,L_t^{leak})\) 表示不同补液强度对这种上升趋势的抑制；\(\alpha_RR_t\) 表示恢复期血浆渗漏减轻后 HCT 稳定或下降的方向；\(\varepsilon^H_t\) 则吸收个体差异和测量扰动。需要强调的是，方程中的 \(H_t\) 是用于决策环境的 HCT 状态变量，而不是由真实连续 HCT 记录直接拟合出的精确轨迹。后续处理时，\(H_t\) 和 \(\Delta H_t\) 会按风险区间离散化，以表达是否升高、是否继续上升、是否达到高风险范围等决策信息。
+
+状态转移机制是本文最需要明确研究边界的部分。自然病程中的 \(V_t\)、\(P_t\) 和 \(L_t^{leak}\) 有公开数据和前文拟合支撑；但动作影响，尤其是补液对血细胞比容的抑制强度，并没有真实反事实数据验证。因此，本文不将其表述为临床结论，而是将其作为可调的仿真假设。第五章参数分析的作用，正是检查该假设变化时策略方向是否仍基本成立。
+
+\subsection{奖励函数与折扣因子}\addcontentsline{entoc}{subsection}{\thesubsection\quad Reward function and discount factor}
+
+奖励函数同时考虑血细胞比容风险、血浆渗漏预警、血小板低值或下降趋势、过度补液、动作成本和高风险状态下的延误惩罚：
+\begin{equation}
+\label{eq:reward-function}
+r_t= -w_H\Phi_H-w_L\Phi_L-w_P\Phi_P-w_U\Phi_U-w_A\Phi_A-w_D\Phi_D.
+\end{equation}
+其中，各项 \(\Phi\) 均表示需要避免的风险或代价，权重 \(w\) 用于调节其相对重要性。令 \(I(\cdot)\) 为指示函数，\((x)_+=\max(x,0)\)，\(H^{high}\) 表示 HCT 高风险阈值，\(P^{low}\) 表示血小板低值阈值，\(U^{high}\) 表示累积液体负荷阈值，本文采用如下显式形式：
+\begin{equation}
+\label{eq:penalty-terms}
+\left\{
+\begin{aligned}
+\Phi_H &= I(H_t>H^{high})+(\Delta H_t)_+,\\
+\Phi_L &= L_t^{leak},\\
+\Phi_P &= \left(\frac{P^{low}-P_t}{P^{low}}\right)_+ + \left(\frac{-\Delta P_t}{P^{low}}\right)_+,\\
+\Phi_U &= (U_t-U^{high})_+ + I(a_t\in\{a^2,a^3\},L_t^{leak}<0.30,\Delta H_t\leq0)\\
+&\quad + I(a_t=a^3,U_t>U^{high}),\\
+\Phi_A &= c(a_t),\\
+\Phi_D &= I(a_t=a^0,L_t^{leak}>0.62,\Delta H_t>0.25)\\
+&\quad +0.7I(a_t=a^4,L_t^{leak}<0.45,H_t<H^{high},\Delta H_t\leq0.25)\\
+&\quad +I(L_t^{leak}>0.72,H_t>H^{high},\Delta H_t>0.25,a_t\neq a^4).
+\end{aligned}
+\right.
+\end{equation}
+在最后一个病程日，本文还加入终末重症风险惩罚：
+\begin{equation}
+\label{eq:terminal-penalty}
+\Phi_T=\sigma\{-3+3L_t^{leak}+0.32(H_t-46)_+ +0.45(\Delta H_t)_+ +0.12(U_t-4)_+\}.
+\end{equation}
+并令终末奖励额外减去 \(w_T\Phi_T\)。其中 \(\sigma(x)=1/(1+e^{-x})\)。该项只用于提醒模型：若病程结束时仍处在高 \(L_t^{leak}\)、高 HCT、HCT 继续上升或液体负荷过高的状态，则整条策略轨迹应受到额外惩罚。
+
+上述表达式的含义如下：
+\begin{enumerate}
+    \item \(\Phi_H\) 表示血细胞比容相关风险。当 \(H_t\) 超过高风险阈值，或 \(\Delta H_t>0\) 表示血液浓缩继续加重时，该项增加。它使模型避免长期停留在 HCT 升高或持续上升的状态。
+    \item \(\Phi_L\) 表示血浆渗漏预警风险。\(L_t^{leak}\) 越高，患者越接近 warning-risk 状态，因此即时奖励越低。这里仍需强调，\(L_t^{leak}\) 是风险排序信号，不是真实渗漏概率。
+    \item \(\Phi_P\) 表示血小板风险。血小板低于阈值或继续下降都会增加代价；但该项不意味着补液可以直接改变血小板，而是把自然病程中的不安全状态反映进奖励函数。
+    \item \(\Phi_U\) 表示液体负荷和过度补液风险。若 \(U_t\) 已超过阈值，或低风险、HCT 不再上升的患者仍接受静脉补液，尤其是加强静脉补液，则该项升高。它防止策略把多补液当作无成本选择。
+    \item \(\Phi_A=c(a_t)\) 表示动作成本。\(c(a_t)\) 随处理强度和资源消耗增加而增大，用来避免模型对所有患者无差别选择高强度补液或升级监护。
+    \item \(\Phi_D\) 表示处理不足、处理过度和升级延误的综合惩罚。高 \(L_t^{leak}\) 且 HCT 上升时继续观察会被惩罚；低风险患者过早升级监护也会被惩罚；若同时出现高 \(L_t^{leak}\)、高 HCT 和 HCT 持续上升而没有升级监护，则产生更大的救援延误代价。
+\end{enumerate}
+
+换言之，奖励函数并不是鼓励单纯多治疗或少治疗，而是让模型在延误风险、过度治疗风险和资源成本之间形成权衡。
+
+本文 Q-learning 代码中折扣因子取 \(\gamma=0.95\)。由于登革热支持治疗的目标不是只优化当日指标，而是希望当前处理能降低随后数日发生血浆渗漏、血细胞比容继续升高或过度补液的风险，因此 \(\gamma\) 需要保留较高的未来权重；同时病程窗口较短，取值没有必要无限接近 1。该设定使模型在强调未来临床风险的同时，仍保持对当前状态反馈的敏感性。
+
+
+\chapter{强化学习求解方法}\addcontentsline{entoc}{chapter}{Chapter \thechapter\quad Reinforcement learning solution method}
+
+\section{可行求解方法}\addcontentsline{entoc}{section}{\thesection\quad Feasible solution methods}
+
+在马氏决策过程定义完成后，还需要选择相应方法求解最优策略。常见求解思路大致可分为三类。第一类是动态规划方法，例如值迭代和策略迭代。该类方法在状态转移概率和奖励函数完全已知时较为清晰，但本文环境由半机制模型和随机扰动构成，许多转移概率并未显式写成完整矩阵，因此直接使用动态规划并不方便。第二类是蒙特卡罗方法，它可以通过反复模拟完整病程来估计策略价值；但登革热危险期较短，许多关键动作发生在中间时间点，如果仅在完整轨迹结束后更新，学习效率相对较低。第三类是时序差分方法，它可以在每一步转移后更新价值估计，更适合本文这种逐日推进、逐日反馈的仿真环境。
+
+更复杂的深度强化学习方法也可以用于连续状态或高维状态，例如深度 Q 网络、演员--评论家方法等。但本文模型的状态和动作空间均已离散化，研究重点也不是追求最高算法性能，而是检查病程建模、风险分层和支持治疗动作之间能否形成方向合理的闭环。因此，本文未优先采用复杂深度模型，而是选择解释性、实现难度和结果检查成本更适合当前研究目标的 Q-learning。
+
+\section{Q-learning 算法与伪代码}\addcontentsline{entoc}{section}{\thesection\quad Q-learning algorithm and pseudocode}
+
+Q-learning 是一种典型的时序差分强化学习算法。该算法为每个状态动作组合估计长期价值 \(Q(s,a)\)，并根据逐日转移后的即时奖励与未来价值修正当前估计。若某个动作不仅带来较高即时奖励，也使患者进入后续风险较低的状态，则其 \(Q\) 值会在训练中逐步升高。本文采用标准 Q-learning 更新：
+\begin{equation}
+\label{eq:qlearning-update}
+Q_{\mathrm{new}}(s_t,a_t)=Q_{\mathrm{old}}(s_t,a_t)+\eta\left[r_t+\gamma\max_{a'}Q(s_{t+1},a')-Q_{\mathrm{old}}(s_t,a_t)\right].
+\end{equation}
+其中 \(\eta\) 为学习率，\(\gamma\) 为折扣因子。状态变量经离散化后进入 Q 表，训练过程使用 \(\epsilon\)-greedy 探索：多数情况下选择当前价值最高的动作，少数情况下随机尝试其他动作，以降低过早收敛到局部策略的风险。本文选择 Q-learning，主要因为它适合离散状态和离散动作空间，更新过程透明，且能够在半仿真环境中反复检验策略方向是否符合低风险保守、高风险增强支持的基本临床直觉。这里的求解结果仍属于仿真策略，而不是临床处方。
+
+\begin{center}
+\begin{minipage}{0.90\textwidth}
+\hrule
+\vspace{0.25em}
+\textbf{算法 1：本文 Q-learning 求解流程}
+\vspace{0.25em}
+\hrule
+\vspace{0.3em}
+\scriptsize
+\setlength{\parskip}{0.15em}
+\textbf{Input:} 病程日 \(t=1,\ldots,10\)，动作集合 \(\mathcal{A}\)，状态分箱、半机制转移、奖励函数，\(\eta,\gamma,\epsilon_0,\epsilon_{\min},\rho,N\)。\\
+\textbf{Output:} \(Q(s,a)\)、每轮累计回报、贪心策略 \(\pi(s)=\arg\max_a Q(s,a)\)。\\
+\textbf{初始化} \(Q(s,a)=0\)，\(\epsilon=\epsilon_0\)。\\
+\textbf{for} episode \(=1\) \textbf{to} \(N\) \textbf{do}\\
+\hspace*{1.2em} 抽取患者扰动 \(b_{\mathrm{sero}},b_{\mathrm{imm}}\)，初始化 \(H_1,H_0,U_1,R\)；\\
+\hspace*{1.5em} \textbf{for} day \(=1\) \textbf{to} \(10\) \textbf{do}\\
+\hspace*{2.7em} 由病程模型计算 \(V_t,P_t,\Delta P_t,L_t^{leak},\Delta H_t\)，并分箱得到 \(s_t\)；\\
+\hspace*{2.7em} 以 \(\epsilon\)-greedy 选择 \(a_t\)：随机探索或令 \(a_t=\arg\max_a Q(s_t,a)\)；\\
+\hspace*{2.7em} 执行动作并由半机制转移得到 \(r_t,H_{t+1},U_{t+1}\) 及下一步风险变量；\\
+\hspace*{2.7em} 若 day \(<10\)，分箱得 \(s_{t+1}\) 且 \(y_t=r_t+\gamma\max_{a'}Q(s_{t+1},a')\)；否则 \(y_t=r_t\)；\\
+\hspace*{2.7em} 更新 \(Q(s_t,a_t)\leftarrow Q(s_t,a_t)+\eta[y_t-Q(s_t,a_t)]\)，并更新 \(R,H_t,U_t\)；\\
+\hspace*{1.5em} \textbf{end for}\\
+\hspace*{1.2em} 记录 \(R\)，并令 \(\epsilon\leftarrow\max(\epsilon_{\min},\rho\epsilon)\)；\\
+\textbf{end for}
+\vspace{0.25em}
+\hrule
+\end{minipage}
+\end{center}
+
+\section{求解结果}\addcontentsline{entoc}{section}{\thesection\quad Solution results}
+
+图~\ref{fig:qlearning_convergence} 主要用于检查训练过程的稳定性。奖励曲线虽然仍有波动，但总体趋于稳定，说明 Q 表在当前离散环境中能够形成相对固定的动作偏好。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{../figures/tex_assets/qlearning_convergence.png}
+    \caption{Q-learning 训练奖励变化。}
+    \label{fig:qlearning_convergence}
+\end{figure}
+
+图~\ref{fig:qlearning_policy} 展示了求解后得到的主要策略结果。策略并未对所有患者输出同一套动作：普通患者主要选择观察和口服补液，总体上呈现保守和稳健的治疗策略；预警风险患者在病程中后期更容易触发升级监护，这里的升级监护动作并不直接对血细胞比容做改变，但是体现智能体已经捕捉到了患者的病情转险信号；重症倾向患者则表现出更积极的支持治疗。
+
+该差异符合本文希望检验的方向，即模型能够根据风险水平调整支持强度，而不是对所有患者采用同质化动作。
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{../figures/tex_assets/optimal_policy_by_patient_type.png}
+    \caption{三类模拟患者的最优动作序列。}
+    \label{fig:qlearning_policy}
+\end{figure}
+
+表~\ref{tab:qlearning_parameters} 列出了当前实验中的关键半仿真参数。这些参数对应模型中不确定性较高、未来最需要真实数据校准的部分。后续参数分析也主要围绕这些不确定部分展开。
+
+
+\begin{table}[H]
+\centering
+\caption{Q-learning 实验中使用的关键半仿真参数设置。}
+\label{tab:qlearning_parameters}
+\begingroup
+\zihao{5}
+\renewcommand{\arraystretch}{1.10}
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tabular}{@{}p{0.56\linewidth}p{0.34\linewidth}@{}}
+\toprule
+参数 & 取值 \\
+\midrule
+\(day_{\mathrm{start}}\) & 1 \\
+\(day_{\mathrm{end}}\) & 10 \\
+\(H_{\mathrm{base}}\) & 42.0 \\
+\(H_{\mathrm{high}}\) & 48.0 \\
+\(P_{\mathrm{low}}\) & 100.0 \\
+\(\alpha_L\) & 2.15 \\
+\(\alpha_R\) & 0.72 \\
+\(\sigma_H\) & 0.18 \\
+\(k_\beta\) & 1.00 \\
+\(\beta_0(a^0,\ldots,a^4)\) & 0, 0.18, 0.55, 0.95, 0 \\
+\(U_{\mathrm{high}}\) & 4.0 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\textwidth}
+\centering
+\begin{tabular}{@{}p{0.54\linewidth}p{0.36\linewidth}@{}}
+\toprule
+参数 & 取值 \\
+\midrule
+\(w_L\) & 2.0 \\
+\(w_H\) & 2.4 \\
+\(w_{\Delta H}\) & 0.8 \\
+\(w_U\) & 2.70 \\
+\(w_A\) & 0.55 \\
+\(w_D\) & 4.5 \\
+\(w_T\) & 5.5 \\
+\(c(a^0,\ldots,a^4)\) & 0.05, 0.18, 0.75, 1.25, 1.80 \\
+\(u(a^0,\ldots,a^4)\) & 0, 0.20, 1.00, 1.90, 0 \\
+\(\lambda_U^{decay}\) & 0.82 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\endgroup
+\end{table}
+
+其中，\(\alpha_L\) 控制血浆渗漏风险对 HCT 上升的推动强度，\(k_\beta\) 控制补液动作抑制 HCT 上升的整体效应，\(\lambda_U^{decay}\) 描述累积补液负荷的日间衰减。奖励函数中，\(w_U\) 决定模型对过度补液的惩罚强度，\(w_D\) 反映高风险状态下处理不足或升级延误的代价，\(w_T\) 则用于病程结束时的终末重症风险惩罚。
+
+
+\chapter{参数分析与模型稳健性检验}\addcontentsline{entoc}{chapter}{Chapter \thechapter\quad Parameter analysis and robustness check}
+
+本文中的部分参数是需要重点审慎处理的部分，主要原因是：动作效应和奖励权重并非由真实临床治疗轨迹直接学习得到。因此，本文在本章进行参数分析，检查策略方向是否过度依赖单点设定。
+
+分析围绕四类内容展开：血细胞比容病理转移强度、补液动作效应、过度补液惩罚和奖励函数偏好。每一节每次只改变一个关键设定，其余参数保持不变。
+
+前三张图均为双纵轴折线图：颜色表示患者类型，实线圆点和虚线叉号分别对应两个结果指标；第四张图为堆叠柱状图，用于比较不同奖励偏好下的动作比例。
+
+\section{血细胞比容病理转移参数分析}\addcontentsline{entoc}{section}{\thesection\quad Analysis of HCT pathological-transfer parameter}
+
+本节回到第三章状态转移概率中的血细胞比容转移机制。公式~\eqref{eq:transition-system} 给出了本文半机制状态转移，其中第三个方程描述 \(H_{t+1}\) 的更新；第二章公式~\eqref{eq:hct-transition} 单独写出了同一 HCT 转移关系。公式中的 \(\alpha_L L_t^{leak}\) 是病理压力项，\(\alpha_L\) 表示血浆渗漏预警风险推动 HCT 上升的强度，\(L_t^{leak}\) 是公式~\eqref{eq:leakage-score} 定义的血浆渗漏预警分数。但是因为公开数据缺少患者级连续 HCT 和真实治疗记录，所以本节通过改变 \(\alpha_L\) 来检查一个核心问题：如果血液浓缩压力变弱或变强，策略是否仍能相应调整支持治疗强度，并且在不同风险水平的患者之间形成合理的差异化处理。
+
+图~\ref{fig:alphaL_pathology_response} ：横轴是 \(\alpha_L\)，表示血浆渗漏风险推动 HCT 上升的强弱；颜色区分三类模拟患者，蓝色为普通患者，橙色为预警风险患者，绿色为重症倾向患者。实线圆点对应左侧纵轴，表示在当前策略下患者病程中的最大 HCT；虚线叉号对应右侧纵轴，表示策略中较强支持动作 \(a^2,a^3,a^4\) 出现的次数。图中的两条水平参考线分别标出 HCT 安全线和高风险线，用来帮助判断 HCT 是否接近需要警惕的区间。
+
+图~\ref{fig:alphaL_pathology_response} 显示，随着 \(\alpha_L\) 增大，三类患者的最大 HCT 均有上升趋势，重症倾向患者更明显；同时，较强支持动作次数也随病理压力增强而增加。这说明策略不是固定输出同一套动作，而是会在 HCT 上升压力增强时提高支持治疗强度。这更加证明我们的模型具有良好的适应性，符合临床逻辑。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.60\textwidth]{../figures/tex_assets/alphaL_pathology_response.png}
+    \caption{血细胞比容病理转移参数 \(\alpha_L\) 的敏感性分析。}
+    \label{fig:alphaL_pathology_response}
+\end{figure}
+
+\section{补液动作效应参数分析}\addcontentsline{entoc}{section}{\thesection\quad Analysis of fluid-action effect parameter}
+
+本节对应第三章动作空间和状态转移概率中对补液动作的处理。公式~\eqref{eq:action-space} 将动作集合写为 \(\mathcal{A}=\{a^0,a^1,a^2,a^3,a^4\}\)，其中 \(a^1\) 到 \(a^3\) 表示不同强度的补液支持；公式~\eqref{eq:transition-system} 中的 \(\beta(a_t)G(H_t,L_t^{leak})\) 表示补液动作对 HCT 上升趋势的抑制，\(U_{t+1}=\lambda_U^{decay}U_t+u(a_t)\) 表示动作带来的累积补液负荷更新。本文没有假设补液能够直接改变病毒血症或血小板。这个处理是保守的，因为当前公开数据并没有真实补液剂量--血细胞比容响应曲线。基于这一边界，本节将补液效应写成 \(k_\beta\beta_0(a)\)：其中 \(\beta_0(a)\) 表示动作之间的相对效应等级，\(k_\beta\) 表示整体效应倍率。通过扰动 \(k_\beta\)，可以检查当前策略是否只在某个特定补液效应假设下成立。
+
+图~\ref{fig:beta_fluid_effect_response} 展示的是补液效应强弱改变后，策略结果如何变化：横轴为 \(k_\beta\)，数值越大表示同一补液动作对 HCT 上升趋势的抑制越强；三种颜色仍分别代表普通、预警风险和重症倾向患者；实线圆点读取左侧纵轴，表示相对于不干预情形，策略能够降低多少最大 HCT；虚线叉号读取右侧纵轴，表示病程结束时的累积补液负荷 \(U\)。
+
+\vspace{-0.5em}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.66\textwidth]{../figures/tex_assets/beta_fluid_effect_response.png}
+    \caption{补液动作效应参数 \(k_\beta\) 的敏感性分析。}
+    \label{fig:beta_fluid_effect_response}
+\end{figure}
+
+图~\ref{fig:beta_fluid_effect_response} 显示，在测试范围内，最优策略相对于未干预策略总体仍保持降低最大 HCT 的方向，重症倾向患者的降低幅度尤其明显。曲线不必严格单调，因为 \(k_\beta\) 改变后策略本身也会调整动作选择：当单次补液效应增强时，模型可能用较少的累积补液负荷达到类似的 HCT 控制效果。对本文而言，更重要的是：补液效应上下扰动后，策略仍保留了高风险患者更需要支持治疗、低风险患者不应过度处理的基本方向。
+
+\section{过度补液惩罚参数分析}\addcontentsline{entoc}{section}{\thesection\quad Analysis of fluid-burden penalty}
+
+本节回到第三章奖励函数与折扣因子中对液体负荷的惩罚项设置。公式~\eqref{eq:reward-function} 给出即时奖励 \(r_t\)，其中 \(-w_U\Phi_U\) 是液体负荷惩罚；公式~\eqref{eq:penalty-terms} 进一步定义 \(\Phi_U\)，包含 \(U_t\) 超过阈值、低风险状态下仍使用静脉补液，以及高液体负荷下继续加强补液等代价。因此，\(w_U\) 表示模型对累积补液负荷和液体过负荷风险的重视程度。本节通过改变 \(w_U\)，考察策略如何在控制 HCT 上升和避免液体负荷过高之间重新权衡。
+
+图~\ref{fig:fluid_burden_penalty_tradeoff} 展示观察少补液和控制 HCT之间的取舍：横轴是过度补液惩罚权重 \(w_U\)，数值越大表示模型越不愿意累积较高液体负荷；实线圆点对应左侧纵轴，表示最终累积补液负荷 \(U\)；虚线叉号对应右侧纵轴，表示当前策略下的最大 HCT。
+
+在图~\ref{fig:fluid_burden_penalty_tradeoff} 中， \(w_U\) 增大后实线下降，说明补液负荷被压低；虚线上升，则说明 HCT 控制可能相应变弱。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.74\textwidth]{../figures/tex_assets/fluid_burden_penalty_tradeoff.png}
+    \caption{过度补液惩罚权重 \(w_U\) 的敏感性分析。}
+    \label{fig:fluid_burden_penalty_tradeoff}
+\end{figure}
+
+图~\ref{fig:fluid_burden_penalty_tradeoff} 体现了治疗中的取舍。普通患者和预警风险患者的累积补液负荷总体较低，说明当前策略没有倾向于无差别补液；重症倾向患者的补液负荷较高，符合其更强病理压力和更高支持需求。随着 \(w_U\) 增大，模型会更加谨慎地使用补液动作，部分情况下最大 HCT 控制会略有放松。这说明奖励函数不能只惩罚高 HCT，也需要体现液体过负荷风险。
+
+\section{其它奖励偏好参数分析}\addcontentsline{entoc}{section}{\thesection\quad Otheranalysis of reward-preference scenarios}
+
+本节继续对应第三章奖励函数与折扣因子的设定，但关注对象不再是单一的过度补液惩罚，而是奖励函数中不同风险项之间的整体偏好。公式~\eqref{eq:reward-function} 将 HCT 风险、血浆渗漏预警、血小板风险、过度补液、动作成本和延误惩罚分别写成 \(\Phi_H,\Phi_L,\Phi_P,\Phi_U,\Phi_A,\Phi_D\)，并由权重 \(w_H,w_L,w_P,w_U,w_A,w_D\) 控制相对重要性；公式~\eqref{eq:terminal-penalty} 则定义终末重症风险惩罚 \(\Phi_T\)。前文的保守处理是：奖励函数并不被解释为真实临床效用函数，而只是把这些风险项组织成一个可训练的仿真目标，这些权重并非由真实治疗轨迹直接估计。本节设置不同奖励偏好情景，观察策略结构是否会被某一种主观权重完全主导。
+
+图~\ref{fig:reward_preference_scenarios} 是动作比例的堆叠柱状图。横轴列出四种奖励偏好情景：基准设定、风险规避、保守设定和低平衡权重设定；纵向三个小图分别对应普通患者、预警风险患者和重症倾向患者。每一根柱子的总高度都归一化为 1，柱内不同颜色表示动作 \(a^0\) 到 \(a^4\) 的比例：颜色块越大，说明该情景下该类患者越常选择对应动作。这样读图可以直接比较奖励偏好变化后，三类患者的动作结构是否仍然保持差异。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.74\textwidth]{../figures/tex_assets/reward_preference_scenarios.png}
+    \caption{不同奖励偏好情景下的动作分布。}
+    \label{fig:reward_preference_scenarios}
+\end{figure}
+
+图~\ref{fig:reward_preference_scenarios} 显示，奖励偏好改变后，各类动作比例会发生一定变化，但三类患者没有被全部推向同一种动作。普通患者仍以观察和口服补液等低强度动作为主；预警风险患者会调整低强度动作和中等强度动作的比例；重症倾向患者则更容易保留静脉补液或更高强度支持动作。这说明奖励权重会影响动作比例，但没有完全破坏患者风险越高，支持强度越高的分层结构。
+
+\section{参数分析小结}\addcontentsline{entoc}{section}{\thesection\quad Summary of parameter analysis}
+
+本章的结果支持模型的稳定性与合理性：在当前半机制仿真环境中，策略表现出方向上稳定的风险分层行为，并未完全依赖某个单点参数。具体而言，增大 \(\alpha_L\) 会提高 HCT 上升压力，并促使策略增加较强支持动作；改变 \(k_\beta\) 后，策略相对于不干预仍保留降低 HCT 风险的方向；提高 \(w_U\) 会使模型更加注意液体负荷；改变奖励偏好后，三类患者的动作结构仍保持基本分层。
+
+再次强调，这些分析结果不能证明策略已经达到临床最优。第五章的作用是稳健性检查，而不是临床疗效验证。未来接入真实急诊医疗服务和电子健康记录数据后，应优先校准补液剂量--血细胞比容响应、升级监护触发条件、尿量和生命体征对安全性的约束，以及奖励函数中不同风险项的权重。
+
+
+\chapter{总结}\addcontentsline{entoc}{chapter}{Chapter \thechapter\quad Conclusion}
+
+本文围绕登革热支持治疗中的连续决策问题，建立了一个以公开数据为患者病理模型基础、以半机制仿真为状态动作桥接、以 Q-learning 为求解工具的马氏决策过程和强化学习框架。本文真正由真实数据直接支持的部分，是 Vuong 等研究中患者病程日、病毒血症、血小板变化及血浆渗漏和重症登革热结局之间的关系；本文由文献机制支持的部分，是病毒复制、免疫清除和血小板下降之间的动力学联系；本文属于半仿真设定的部分，是血细胞比容转移、补液动作效应、累积补液负荷和奖励函数权重。
+
+从第四章求解的结果看，本文模型在仿真环境中形成了符合病理的风险分层行为：普通患者主要对应观察和口服补液；预警风险患者在危险期附近更容易触发加强监测或适度补液；重症倾向患者则更早出现静脉补液或升级监护动作。
+
+第五章的参数分析结果更加展示本文模型的稳健性：在改变血细胞比容病理转移强度、补液动作效应、过度补液惩罚和其它奖励偏好时，策略结构没有失去风险分层能力。这说明本文当前的框架可以作为一个组织登革热病程、预警症状、血细胞比容变化和支持治疗动作的初级模型，可以在未来接入更多真实数据后更加完善，其需要着重优化的部分在正文中已经明确指出。
+
+最后强调与声明，本文结论必须保持克制。求解结果是基于一个半机制仿真环境的策略，而非完全从真实临床数据直接学习得到的处方。本文的主要贡献在于：提出了一个将登革热病程建模、风险分层和支持治疗动作组织成马氏决策过程的框架；展示了在当前半仿真环境中，强化学习能够形成符合病理逻辑的风险分层策略；通过参数分析检查了模型的稳健性和合理性。不可以直接作为临床处方使用。
+
+
+\cleartooddpage
+\phantomsection
+\addcontentsline{toc}{chapter}{参考文献}
+\addcontentsline{entoc}{chapter}{References}
+\begingroup
+\zihao{5}
+\bibliographystyle{../refs/gbt7714-2005}
+\bibliography{../refs/ref}
+\endgroup
+
+\cleartooddpage
+\input{../code/appendix_latex_snippet}
+
+\end{document}

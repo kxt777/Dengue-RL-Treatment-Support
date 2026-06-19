@@ -1,0 +1,98 @@
+\appendix
+
+\newcommand{\setappendixformat}[1]{%
+  \setcounter{section}{0}%
+  \setcounter{subsection}{0}%
+  \setcounter{figure}{0}%
+  \setcounter{table}{0}%
+  \setcounter{equation}{0}%
+  \renewcommand{\thesection}{附#1.\arabic{section}}%
+  \renewcommand{\thesubsection}{附#1.\arabic{section}.\arabic{subsection}}%
+  \renewcommand{\thefigure}{#1\arabic{figure}}%
+  \renewcommand{\thetable}{#1\arabic{table}}%
+  \renewcommand{\theequation}{#1\arabic{equation}}%
+}
+
+\cleartooddpage
+\phantomsection
+\chapter*{附录A：大语言模型使用声明}
+\addcontentsline{toc}{chapter}{附录A：大语言模型使用声明}
+\addcontentsline{entoc}{chapter}{Appendix A: Statement on the Use of Large Language Models}
+\markboth{附录A：大语言模型使用声明}{附录A：大语言模型使用声明}
+\setappendixformat{A}
+
+截止2026年5月20日，在《厦门大学本科毕业论文（设计）规范》中，并无关于大语言模型的使用规范。此大语言模型使用声明，是学位申请人在毕业答辩后，经答辩老师指导书写的，旨在完整、详细、诚实地说明学位申请人在完成毕业论文的过程中如何使用大语言模型。
+
+在此，特别感谢答辩老师组所有老师的提醒，增加了此毕业论文的严谨性。
+
+学位申请人将从总体使用原则和具体使用方法两个角度，阐述在此毕业论文中大语言模型的使用情况。
+
+关于总体使用原则，学位申请人保证：对于大语言模型给出的所有回答，包括但不限于公式、结论、代码、论文思路建议等，都做了尽可能的审查与思考，对于任何回答都没有不做修改地加入毕业论文的任何部分。
+
+关于具体使用方法，学位申请人按时间顺序说明：
+
+\begin{enumerate}
+    \item 在有了基本的想法“用强化学习方法支持登革热患者治疗”之后，学位申请人开始搜索中国知网、谷歌学术等学术平台。在搜索过程中，学位申请人借助了大语言模型的网络搜索能力。对于大语言模型搜索得到的研究资料，比如学术期刊、著作、公开数据等，学位申请人进行了依次核查，并且仅保留了对本论文研究有意义的研究资料。
+    \item 在研读了研究资料后，学位申请人对于论文将研究的内容有了初步的了解，开始构建论文思路。在构建论文思路的过程中，学位申请人与大语言模型进行了深入讨论：要求大语言模型以批判性的语言点评学位申请人的思路，挑出其认为不合理的部分交于学位申请人反思；要求大语言模型给出一些或许可行的研究思路，交给学位申请人辨别与参考；要求大语言模型将学位申请人的想法，以更准确完整的语言表述出来等。
+    \item 在论文思路的推进过程中，需要写代码跑结论，来判断思路推进的可能性，学位申请人先要求大语言模型生成代码，再自查修改代码。
+    \item 在论文思路推进完毕后，学位申请人借助大语言模型的上下文记忆能力，要求大语言模型结合厦门大学本科毕业论文 LaTeX 规范模板，生成论文正文部分，并整理代码放进附录、生成摘要与关键词，整理参考文献。学位申请人再逐句进行修改。
+\end{enumerate}
+
+需要强调的是，上述是学位申请人使用大语言模型的所有行为说明，不代表学位申请人完成毕业论文仅借助了大语言模型。
+
+虽然大语言模型对此毕业论文的完成提供了很大的助力，但是在完成毕业论文的最终定稿后，学位申请人仍认为大语言模型在此毕业论文完成中的任何帮助都不是不可被替代的，可以保证大语言模型在此毕业论文中参与的所有内容都是可解释的。
+
+\cleartooddpage
+\phantomsection
+\chapter*{附录B：代码}
+\addcontentsline{toc}{chapter}{附录B：代码}
+\addcontentsline{entoc}{chapter}{Appendix B: Code}
+\markboth{附录B：代码}{附录B：代码}
+\setappendixformat{B}
+
+\section*{附B.1 代码运行环境说明}
+
+本文附录代码用于复现论文中的半机制仿真实验与主要图表。代码运行环境如下：
+
+\begin{table}[H]
+\centering
+\caption{附录代码运行环境}
+\begin{tabular}{p{0.28\textwidth}p{0.62\textwidth}}
+\toprule
+项目 & 配置 \\
+\midrule
+操作系统 & Windows 10/11 或其他支持 Python 的系统 \\
+Python 版本 & Python 3.10 及以上 \\
+主要依赖库 & numpy, pandas, matplotlib, scikit-learn \\
+可选依赖库 & scipy \\
+随机种子 & 2026 \\
+运行入口 & appendix\_code/01\_data\_and\_pathology.py 至 appendix\_code/04\_parameter\_sensitivity.py \\
+输出目录 & appendix\_outputs/ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+代码运行顺序如下：
+\begin{enumerate}
+    \item \texttt{python appendix\_code/01\_data\_and\_pathology.py}
+    \item \texttt{python appendix\_code/02\_leakage\_risk.py}
+    \item \texttt{python appendix\_code/03\_mdp\_qlearning.py}
+    \item \texttt{python appendix\_code/04\_parameter\_sensitivity.py}
+\end{enumerate}
+
+需要说明的是，本文代码用于复现论文中的半机制强化学习仿真实验，而不是临床治疗软件。当前参数不是由真实医院动作--状态数据直接估计得到的临床因果参数。模型中治疗动作不直接改变病毒血症 \(V\) 或血小板 \(P\)，升级监护动作 \(a^4\) 也不直接降低 HCT；补液动作主要通过 HCT 与累积补液负荷 \(U\) 影响状态转移。未来若接入医院 EHR/EMS 数据，应重新估计状态--动作转移参数和奖励函数权重。
+
+\section*{附B.2 公共函数与参数设置}
+\lstinputlisting[caption={公共函数与参数设置}]{../code/common.py}
+
+\section*{附B.3 数据可视化与病程建模代码}
+\lstinputlisting[caption={数据可视化与病程建模代码}]{../code/01_data_and_pathology.py}
+
+\section*{附B.4 血浆渗漏风险分数代码}
+\lstinputlisting[caption={血浆渗漏风险分数代码}]{../code/02_leakage_risk.py}
+
+\section*{附B.5 MDP 与 Q-learning 求解代码}
+\lstinputlisting[caption={MDP 与 Q-learning 求解代码}]{../code/03_mdp_qlearning.py}
+
+\section*{附B.6 参数敏感性分析代码}
+\lstinputlisting[caption={参数敏感性分析代码}]{../code/04_parameter_sensitivity.py}
